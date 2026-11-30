@@ -41,9 +41,12 @@
                     @if (ViewBag.RequireEmailConfirmation == true)
                     {
                         <div class="alert alert-warning border border-warning small mt-3 mb-0 text-start">
-                            ¿No has recibido o expiró tu enlace de activación?
+                            ¿No has recibido tu código o ya venció?
                             <a asp-action="ResendConfirmationEmail" asp-route-email="@ViewBag.UnconfirmedEmail" class="fw-bold text-dark text-decoration-underline d-block mt-1">
-                                Solicitar un nuevo correo de confirmación
+                                Solicitar un código nuevo
+                            </a>
+                            <a asp-action="ConfirmEmail" asp-route-email="@ViewBag.UnconfirmedEmail" class="fw-bold text-dark text-decoration-underline d-block mt-1">
+                                Ya tengo un código
                             </a>
                         </div>
                     }

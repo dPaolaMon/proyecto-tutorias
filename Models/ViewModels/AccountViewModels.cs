@@ -159,6 +159,19 @@ namespace tutorias.Models.ViewModels
         public bool ConfirmarBaja { get; set; }
     }
 
+    public class ConfirmEmailViewModel
+    {
+        [Required(ErrorMessage = "El correo institucional es obligatorio.")]
+        [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
+        [Display(Name = "Correo Institucional")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Escribe el código que recibiste.")]
+        [RegularExpression(@"^\s*(\d\s*){6}$", ErrorMessage = "El código tiene 6 dígitos.")]
+        [Display(Name = "Código de 6 dígitos")]
+        public string Code { get; set; } = string.Empty;
+    }
+
     public class ResendConfirmationEmailViewModel
     {
         [Required(ErrorMessage = "El correo institucional es obligatorio.")]
@@ -181,8 +194,10 @@ namespace tutorias.Models.ViewModels
         [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "El enlace de restablecimiento no es válido. Solicita uno nuevo.")]
-        public string Token { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Escribe el código que recibiste.")]
+        [RegularExpression(@"^\s*(\d\s*){6}$", ErrorMessage = "El código tiene 6 dígitos.")]
+        [Display(Name = "Código de 6 dígitos")]
+        public string Code { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]
         [StringLength(20, ErrorMessage = "La {0} debe tener entre {2} y {1} caracteres.", MinimumLength = 8)]

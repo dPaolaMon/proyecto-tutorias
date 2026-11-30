@@ -15,19 +15,22 @@ namespace tutorias.Controllers
         private readonly IUserProfileService _profileService;
         private readonly IEmailSenderService _emailService;
         private readonly IWebHostEnvironment _environment;
+        private readonly ICodigoCuentaService _codigos;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IUserProfileService profileService,
             IEmailSenderService emailService,
-            IWebHostEnvironment environment)
+            IWebHostEnvironment environment,
+            ICodigoCuentaService codigos)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _profileService = profileService;
             _emailService = emailService;
             _environment = environment;
+            _codigos = codigos;
         }
 
         [HttpGet]
@@ -81,56 +84,29 @@ namespace tutorias.Controllers
             // Asignar rol inicial
             await _userManager.AddToRoleAsync(user, rolInicial);
 
-            // Generar token de confirmación de correo institucional
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var confirmationLink = Url.Action(nameof(ConfirmEmail), "Account", new { userId = user.Id, token }, protocol: Request.Scheme);
+            await EnviarCodigoConfirmacionAsync(user);
 
-            await _emailService.SendConfirmationEmailAsync(user.Email, confirmationLink!, user.NombreCompleto);
-
-            return RedirectToAction(nameof(RegisterConfirmation), new { email = user.Email, devLink = _environment.IsDevelopment() ? confirmationLink : null });
+            TempData["SuccessMessage"] = "Enviamos un código de confirmación a tu correo institucional.";
+            return RedirectToAction(nameof(ConfirmEmail), new { email = user.Email });
         }
 
         [HttpGet]
-        public IActionResult RegisterConfirmation(string email, string? devLink = null)
+        public IActionResult ConfirmEmail(string? email = null)
+            => View(new ConfirmEmailViewModel { Email = email ?? string.Empty });
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmEmail(ConfirmEmailViewModel model)
         {
-            ViewBag.Email = email;
-            ViewBag.DevLink = devLink;
-            return View();
-        }
+            if (!ModelState.IsValid) return View(model);
 
-        [HttpGet]
-        public async Task<IActionResult> ConfirmEmail(string userId, string token)
-        {
-            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
+            if (!await _codigos.ConfirmarCorreoAsync(model.Email, model.Code))
             {
-                ViewBag.ErrorMessage = "El enlace de confirmación es inválido o está incompleto.";
-                return View();
+                ModelState.AddModelError(string.Empty, "El código es incorrecto o ya venció. Si fallaste varias veces, espera 5 minutos y solicita uno nuevo.");
+                return View(model);
             }
 
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
-            {
-                ViewBag.ErrorMessage = "No se encontró el usuario solicitado.";
-                return View();
-            }
-
-            if (user.EmailConfirmed)
-            {
-                await _signInManager.SignInAsync(user, isPersistent: false);
-                TempData["SuccessMessage"] = "Tu correo institucional ya ha sido verificado.";
-                return RedirectToAction("Index", "Catalogo");
-            }
-
-            var result = await _userManager.ConfirmEmailAsync(user, token);
-            if (result.Succeeded)
-            {
-                await _signInManager.SignInAsync(user, isPersistent: false);
-                TempData["SuccessMessage"] = "¡Tu correo institucional ha sido verificado con éxito!";
-                return RedirectToAction("Index", "Catalogo");
-            }
-
-            ViewBag.ErrorMessage = "El enlace de confirmación ha expirado o no es válido.";
-            return View();
+            TempData["SuccessMessage"] = "¡Tu correo institucional ha sido verificado con éxito! Ya puedes iniciar sesión.";
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpGet]
@@ -144,18 +120,22 @@ namespace tutorias.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
-            var user = await _userManager.FindByEmailAsync(model.Email.Trim().ToLowerInvariant());
+            var emailLower = model.Email.Trim().ToLowerInvariant();
+            var user = await _userManager.FindByEmailAsync(emailLower);
             if (user != null && !user.EmailConfirmed)
             {
-                var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                var confirmationLink = Url.Action(nameof(ConfirmEmail), "Account", new { userId = user.Id, token }, protocol: Request.Scheme);
-                await _emailService.SendConfirmationEmailAsync(user.Email!, confirmationLink!, user.NombreCompleto);
-
-                return RedirectToAction(nameof(RegisterConfirmation), new { email = user.Email, devLink = _environment.IsDevelopment() ? confirmationLink : null });
+                await EnviarCodigoConfirmacionAsync(user);
             }
 
-            TempData["SuccessMessage"] = "Si el correo corresponde a una cuenta registrada no confirmada, se ha enviado un nuevo enlace de activación.";
-            return RedirectToAction(nameof(Login));
+            TempData["SuccessMessage"] = "Si hay una cuenta sin confirmar con ese correo, enviamos un código nuevo.";
+            return RedirectToAction(nameof(ConfirmEmail), new { email = emailLower });
+        }
+
+        private async Task EnviarCodigoConfirmacionAsync(ApplicationUser user)
+        {
+            var codigo = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            await _emailService.SendConfirmationEmailAsync(user.Email!, codigo, user.NombreCompleto);
+            if (_environment.IsDevelopment()) TempData["CodigoDev"] = codigo;
         }
 
         [HttpGet]
@@ -193,7 +173,13 @@ namespace tutorias.Controllers
             }
 
             var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, false);
-            if (!result.Succeeded) { ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos."); return View(model); }
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, result.IsLockedOut
+                    ? "Tu cuenta está bloqueada por varios códigos incorrectos. Espera 5 minutos."
+                    : "Correo o contraseña incorrectos.");
+                return View(model);
+            }
 
             if (user != null && !user.PerfilCompleto) return RedirectToAction(nameof(CompleteProfile));
             return (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) ? Redirect(returnUrl) : RedirectToAction("Index", "Catalogo");
@@ -374,62 +360,27 @@ namespace tutorias.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(emailLower);
-            string? devLink = null;
-
             if (user != null && user.EmailConfirmed)
             {
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var resetLink = Url.Action(nameof(ResetPassword), "Account", new { token, email = user.Email }, protocol: Request.Scheme);
-                await _emailService.SendPasswordResetEmailAsync(user.Email!, resetLink!, user.NombreCompleto);
-
-                if (_environment.IsDevelopment())
-                {
-                    devLink = resetLink;
-                }
+                var codigo = await _codigos.GenerarCodigoRecuperacionAsync(user);
+                await _emailService.SendPasswordResetEmailAsync(user.Email!, codigo, user.NombreCompleto);
+                if (_environment.IsDevelopment()) TempData["CodigoDev"] = codigo;
             }
 
-            return RedirectToAction(nameof(ForgotPasswordConfirmation), new { email = emailLower, devLink });
+            TempData["SuccessMessage"] = "Si el correo corresponde a una cuenta verificada, enviamos un código para restablecer la contraseña.";
+            return RedirectToAction(nameof(ResetPassword), new { email = emailLower });
         }
 
         [HttpGet]
-        public IActionResult ForgotPasswordConfirmation(string? email = null, string? devLink = null)
-        {
-            ViewBag.Email = email;
-            ViewBag.DevLink = devLink;
-            return View();
-        }
-
-        [HttpGet]
-        public IActionResult ResetPassword(string? token = null, string? email = null)
-        {
-            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(email))
-            {
-                TempData["ErrorMessage"] = "El enlace de restablecimiento está incompleto o no es válido. Solicita uno nuevo.";
-                return RedirectToAction(nameof(ForgotPassword));
-            }
-
-            var model = new ResetPasswordViewModel
-            {
-                Token = token,
-                Email = email
-            };
-            return View(model);
-        }
+        public IActionResult ResetPassword(string? email = null)
+            => View(new ResetPasswordViewModel { Email = email ?? string.Empty });
 
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
 
-            var user = await _userManager.FindByEmailAsync(model.Email.Trim().ToLowerInvariant());
-            if (user == null)
-            {
-                // No revelar que el usuario no existe
-                TempData["SuccessMessage"] = "Tu contraseña ha sido restablecida exitosamente. Ya puedes iniciar sesión.";
-                return RedirectToAction(nameof(Login));
-            }
-
-            var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
+            var result = await _codigos.RestablecerContrasenaAsync(model.Email, model.Code, model.Password);
             if (result.Succeeded)
             {
                 TempData["SuccessMessage"] = "Tu contraseña ha sido restablecida exitosamente. Ya puedes iniciar sesión.";
@@ -438,7 +389,9 @@ namespace tutorias.Controllers
 
             foreach (var error in result.Errors)
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                ModelState.AddModelError(string.Empty, error.Code == _userManager.ErrorDescriber.InvalidToken().Code
+                    ? "El código es incorrecto o ya venció. Si fallaste varias veces, espera 5 minutos y solicita uno nuevo."
+                    : error.Description);
             }
             return View(model);
         }
