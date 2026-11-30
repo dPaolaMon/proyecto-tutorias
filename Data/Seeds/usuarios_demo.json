@@ -1,0 +1,2223 @@
+[
+  {
+    "nombre": "Tadeo",
+    "apellidoPaterno": "Becerra",
+    "apellidoMaterno": "Zamora",
+    "correo": "tbecerra96@ipn.mx",
+    "boleta": "6045923189",
+    "roles": [
+      "Coordinador"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": null,
+    "semestre": null,
+    "academia": "ADMINISTRACION",
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ximena",
+    "apellidoPaterno": "Arriaga",
+    "apellidoMaterno": "Peralta",
+    "correo": "xarriaga22@ipn.mx",
+    "boleta": "9924631476",
+    "roles": [
+      "Coordinador"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": null,
+    "semestre": null,
+    "academia": "INFORMATICA",
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Rafael",
+    "apellidoPaterno": "Galindo",
+    "apellidoMaterno": "Figueroa",
+    "correo": "rgf753@alumno.ipn.mx",
+    "boleta": "2022852023",
+    "roles": [
+      "Coordinador",
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ilse",
+    "apellidoPaterno": "Villegas",
+    "apellidoMaterno": "Navarro",
+    "correo": "ivillegas44@ipn.mx",
+    "boleta": "8591077302",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "MATEMATICAS",
+    "perfilTutor": {
+      "biografia": "Tutorías de Fundamentos matemáticos, Cálculo diferencial e integral.",
+      "materias": [
+        "T101",
+        "C201",
+        "C306"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "09:00",
+          "fin": "10:00",
+          "lugar": "Edificio Básicas, salón 201",
+          "materia": "T101"
+        },
+        {
+          "dia": 2,
+          "inicio": "10:00",
+          "fin": "11:00",
+          "lugar": "Edificio Básicas, salón 10",
+          "materia": "C201"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Diego",
+    "apellidoPaterno": "Aguirre",
+    "apellidoMaterno": "Corona",
+    "correo": "daguirre36@ipn.mx",
+    "boleta": "4941380683",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "PRODUCCION",
+    "perfilTutor": {
+      "biografia": "Tutorías de Tecnología de materiales, Sistemas de gestión.",
+      "materias": [
+        "A408",
+        "A806",
+        "I504"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "11:00",
+          "fin": "12:00",
+          "lugar": "Edificio Ingeniería, salón 206",
+          "materia": "A408"
+        },
+        {
+          "dia": 4,
+          "inicio": "17:00",
+          "fin": "18:00",
+          "lugar": "Edificio Ingeniería, salón 4",
+          "materia": "A806"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Rafael",
+    "apellidoPaterno": "Urbina",
+    "apellidoMaterno": "Escobar",
+    "correo": "rurbina24@ipn.mx",
+    "boleta": "6385358844",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "COMPUTACIÓN",
+    "perfilTutor": {
+      "biografia": "Tutorías de Arquitectura y organización de las computadoras, Algoritmos computacionales.",
+      "materias": [
+        "N305",
+        "N302",
+        "T801"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "16:00",
+          "fin": "17:00",
+          "lugar": "Edificio Ingeniería, salón 5",
+          "materia": "N305"
+        },
+        {
+          "dia": 2,
+          "inicio": "11:00",
+          "fin": "12:00",
+          "lugar": "Edificio Ingeniería, salón 305",
+          "materia": "N302"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Jimena",
+    "apellidoPaterno": "Montiel",
+    "apellidoMaterno": "Peralta",
+    "correo": "jmontiel60@ipn.mx",
+    "boleta": "5903909381",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "FINANZAS",
+    "perfilTutor": {
+      "biografia": "Tutorías de Presupuesto y finanzas, Contabilidad financiera y de costos.",
+      "materias": [
+        "N608",
+        "N510",
+        "I103"
+      ],
+      "horarios": [
+        {
+          "dia": 3,
+          "inicio": "08:00",
+          "fin": "09:00",
+          "lugar": "Edificio Sociales, salón 7",
+          "materia": "N608"
+        },
+        {
+          "dia": 4,
+          "inicio": "14:00",
+          "fin": "15:00",
+          "lugar": "Edificio Sociales, salón 204",
+          "materia": "N510"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Camila",
+    "apellidoPaterno": "Escobar",
+    "apellidoMaterno": "Bautista",
+    "correo": "cescobar76@ipn.mx",
+    "boleta": "2256782192",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "ECONOMIA",
+    "perfilTutor": {
+      "biografia": "Tutorías de Transporte y regionalización económica, Empresas y economía del transporte ferroviario.",
+      "materias": [
+        "T505",
+        "F803",
+        "T701"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "07:00",
+          "fin": "08:00",
+          "lugar": "Edificio Sociales, salón 308",
+          "materia": "T505"
+        },
+        {
+          "dia": 5,
+          "inicio": "18:00",
+          "fin": "19:00",
+          "lugar": "Edificio Sociales, salón 4",
+          "materia": "F803"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Nayeli",
+    "apellidoPaterno": "Tapia",
+    "apellidoMaterno": "Orozco",
+    "correo": "ntapia65@ipn.mx",
+    "boleta": "7118323721",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "SISTEMAS DE TRANSPORTE",
+    "perfilTutor": {
+      "biografia": "Tutorías de Ingeniería en transporte aéreo, Desempeño y calidad del servicio.",
+      "materias": [
+        "T706",
+        "F802",
+        "T405"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "12:00",
+          "fin": "13:00",
+          "lugar": "Edificio Ingeniería, salón 303",
+          "materia": "T706"
+        },
+        {
+          "dia": 4,
+          "inicio": "15:00",
+          "fin": "16:00",
+          "lugar": "Edificio Ingeniería, salón 104",
+          "materia": "F802"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Dafne",
+    "apellidoPaterno": "Ochoa",
+    "apellidoMaterno": "Corona",
+    "correo": "dochoa94@ipn.mx",
+    "boleta": "9919263916",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "INGENIERIA INDUSTRIAL",
+    "perfilTutor": {
+      "biografia": "Tutorías de Proyecto de titulación, Ingeniería de estándares.",
+      "materias": [
+        "T801",
+        "A504",
+        "A802"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "18:00",
+          "fin": "19:00",
+          "lugar": "Edificio Ingeniería, salón 3",
+          "materia": "T801"
+        },
+        {
+          "dia": 5,
+          "inicio": "15:00",
+          "fin": "16:00",
+          "lugar": "Edificio Ingeniería, salón 6",
+          "materia": "A504"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Joel",
+    "apellidoPaterno": "Delgado",
+    "apellidoMaterno": "Medina",
+    "correo": "jdelgado77@ipn.mx",
+    "boleta": "9857865933",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "HUMANIDADES Y CIENCIAS SOCIALES",
+    "perfilTutor": {
+      "biografia": "Tutorías de Habilidades directivas, Responsabilidad social y ética.",
+      "materias": [
+        "A807",
+        "T106",
+        "I101"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "13:00",
+          "fin": "14:00",
+          "lugar": "Edificio Culturales, salón C-13",
+          "materia": "A807"
+        },
+        {
+          "dia": 5,
+          "inicio": "16:00",
+          "fin": "17:00",
+          "lugar": "Edificio Culturales, salón C-13",
+          "materia": "T106"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Itzel",
+    "apellidoPaterno": "Bautista",
+    "apellidoMaterno": "Juárez",
+    "correo": "ibautista28@ipn.mx",
+    "boleta": "8258748434",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "ADMINISTRACION",
+    "perfilTutor": {
+      "biografia": "Tutorías de Comportamiento organizacional, Planeación estratégica.",
+      "materias": [
+        "I302",
+        "I502",
+        "T204"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "09:00",
+          "fin": "10:00",
+          "lugar": "Edificio Sociales, salón 5",
+          "materia": "I302"
+        },
+        {
+          "dia": 5,
+          "inicio": "10:00",
+          "fin": "11:00",
+          "lugar": "Edificio Sociales, salón 106",
+          "materia": "I502"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Leonardo",
+    "apellidoPaterno": "Zamora",
+    "apellidoMaterno": "Lozano",
+    "correo": "lzamora59@ipn.mx",
+    "boleta": "8984608704",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "INVESTIGACION DE OPERACIONES",
+    "perfilTutor": {
+      "biografia": "Tutorías de Ingeniería económica, Redes y simulación.",
+      "materias": [
+        "A602",
+        "F606",
+        "A703"
+      ],
+      "horarios": [
+        {
+          "dia": 4,
+          "inicio": "13:00",
+          "fin": "14:00",
+          "lugar": "Edificio Ingeniería, salón 6",
+          "materia": "A602"
+        },
+        {
+          "dia": 5,
+          "inicio": "12:00",
+          "fin": "13:00",
+          "lugar": "Edificio Ingeniería, salón 306",
+          "materia": "F606"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Tadeo",
+    "apellidoPaterno": "Figueroa",
+    "apellidoMaterno": "Villegas",
+    "correo": "tfigueroa57@ipn.mx",
+    "boleta": "4894655570",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "TECNOLOGIA FERROVIARIA",
+    "perfilTutor": {
+      "biografia": "Tutorías de Programación del servicio ferroviario, Material rodante.",
+      "materias": [
+        "F701",
+        "F304",
+        "F404"
+      ],
+      "horarios": [
+        {
+          "dia": 3,
+          "inicio": "08:00",
+          "fin": "09:00",
+          "lugar": "Edificio Ingeniería, salón 208",
+          "materia": "F701"
+        },
+        {
+          "dia": 4,
+          "inicio": "16:00",
+          "fin": "17:00",
+          "lugar": "Edificio Ingeniería, salón 4",
+          "materia": "F304"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Giselle",
+    "apellidoPaterno": "Becerra",
+    "apellidoMaterno": "Rosales",
+    "correo": "gbecerra52@ipn.mx",
+    "boleta": "6832997877",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "TECNOLOGIA INFORMATICA",
+    "perfilTutor": {
+      "biografia": "Tutorías de Tecnologías inteligentes, Programación y bases de datos.",
+      "materias": [
+        "A613",
+        "T309",
+        "I304"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "07:00",
+          "fin": "08:00",
+          "lugar": "Edificio Sociales, salón 307",
+          "materia": "A613"
+        },
+        {
+          "dia": 2,
+          "inicio": "17:00",
+          "fin": "18:00",
+          "lugar": "Edificio Sociales, salón 8",
+          "materia": "T309"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "César",
+    "apellidoPaterno": "Zamora",
+    "apellidoMaterno": "Peralta",
+    "correo": "czamora19@ipn.mx",
+    "boleta": "6035626380",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "INFORMATICA",
+    "perfilTutor": {
+      "biografia": "Tutorías de Ingeniería de requerimientos, Abstracción y uso de datos.",
+      "materias": [
+        "N303",
+        "C303",
+        "N403"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "14:00",
+          "fin": "15:00",
+          "lugar": "Edificio Ingeniería, salón 105",
+          "materia": "N303"
+        },
+        {
+          "dia": 5,
+          "inicio": "07:00",
+          "fin": "08:00",
+          "lugar": "Edificio Ingeniería, salón 308",
+          "materia": "C303"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Itzel",
+    "apellidoPaterno": "Palacios",
+    "apellidoMaterno": "Delgado",
+    "correo": "ipalacios28@ipn.mx",
+    "boleta": "4372492999",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "CIENCIAS BÁSICAS DE LA INGENIERÍA",
+    "perfilTutor": {
+      "biografia": "Tutorías de Electricidad y electrónica, Metodología de la ingeniería.",
+      "materias": [
+        "A407",
+        "F303",
+        "A104"
+      ],
+      "horarios": [
+        {
+          "dia": 3,
+          "inicio": "07:00",
+          "fin": "08:00",
+          "lugar": "Edificio Básicas, salón 4",
+          "materia": "A407"
+        },
+        {
+          "dia": 5,
+          "inicio": "08:00",
+          "fin": "09:00",
+          "lugar": "Edificio Básicas, salón 307",
+          "materia": "F303"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Julián",
+    "apellidoPaterno": "Navarro",
+    "apellidoMaterno": "Guzmán",
+    "correo": "jnavarro75@ipn.mx",
+    "boleta": "1502949397",
+    "roles": [
+      "Docente",
+      "Tutor"
+    ],
+    "tipoTutor": "DocenteTutor",
+    "carrera": null,
+    "semestre": null,
+    "academia": "DERECHO",
+    "perfilTutor": {
+      "biografia": "Tutorías de Derecho ferroviario, Legislación informática.",
+      "materias": [
+        "F705",
+        "C610",
+        "A206"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "14:00",
+          "fin": "15:00",
+          "lugar": "Edificio Sociales, salón 308",
+          "materia": "F705"
+        },
+        {
+          "dia": 2,
+          "inicio": "08:00",
+          "fin": "09:00",
+          "lugar": "Edificio Sociales, salón 206",
+          "materia": "C610"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Arriaga",
+    "apellidoMaterno": "Orozco",
+    "correo": "uarriaga19@ipn.mx",
+    "boleta": "1141767753",
+    "roles": [
+      "Docente"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": null,
+    "semestre": null,
+    "academia": "FISICA",
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Lucía",
+    "apellidoPaterno": "Arriaga",
+    "apellidoMaterno": "Rosales",
+    "correo": "larriaga65@ipn.mx",
+    "boleta": "5624719098",
+    "roles": [
+      "Docente"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": null,
+    "semestre": null,
+    "academia": "MERCADOTECNIA Y RECURSOS HUMANOS",
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Renata",
+    "apellidoPaterno": "Corona",
+    "apellidoMaterno": "Urbina",
+    "correo": "rcorona14@ipn.mx",
+    "boleta": "9882445754",
+    "roles": [
+      "Docente"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": null,
+    "semestre": null,
+    "academia": "QUIMICA",
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Mariana",
+    "apellidoPaterno": "Delgado",
+    "apellidoMaterno": "Navarro",
+    "correo": "mdelgado29@ipn.mx",
+    "boleta": "7380550446",
+    "roles": [
+      "Docente"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": null,
+    "semestre": null,
+    "academia": "ECONOMIA",
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Julián",
+    "apellidoPaterno": "Trejo",
+    "apellidoMaterno": "Delgado",
+    "correo": "jtrejo88@ipn.mx",
+    "boleta": "1237673683",
+    "roles": [
+      "Docente"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": null,
+    "semestre": null,
+    "academia": "QUIMICA",
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Figueroa",
+    "apellidoMaterno": "Aguirre",
+    "correo": "ufa616@alumno.ipn.mx",
+    "boleta": "2023123923",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "N",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Aplicación de sistemas digitales, Lógica de programación.",
+      "materias": [
+        "N205",
+        "N107",
+        "N306"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "11:00",
+          "fin": "12:00",
+          "lugar": "Edificio Ingeniería, salón 4",
+          "materia": "N205"
+        },
+        {
+          "dia": 5,
+          "inicio": "09:00",
+          "fin": "10:00",
+          "lugar": "Edificio Ingeniería, salón 105",
+          "materia": "N107"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Mariana",
+    "apellidoPaterno": "Fuentes",
+    "apellidoMaterno": "Solís",
+    "correo": "mfs718@alumno.ipn.mx",
+    "boleta": "2025735211",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "T",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Sistemas de información geográfica, Cadena de suministro de procesos.",
+      "materias": [
+        "T206",
+        "T511",
+        "T510"
+      ],
+      "horarios": [
+        {
+          "dia": 3,
+          "inicio": "13:00",
+          "fin": "14:00",
+          "lugar": "Edificio Ingeniería, salón 3",
+          "materia": "T206"
+        },
+        {
+          "dia": 4,
+          "inicio": "07:00",
+          "fin": "08:00",
+          "lugar": "Edificio Ingeniería, salón 306",
+          "materia": "T511"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Marco",
+    "apellidoPaterno": "Ochoa",
+    "apellidoMaterno": "Valdés",
+    "correo": "mov285@alumno.ipn.mx",
+    "boleta": "2026504698",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "F",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Material rodante, Modelos de simulación.",
+      "materias": [
+        "F304",
+        "F704",
+        "F101"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "11:00",
+          "fin": "12:00",
+          "lugar": "Edificio Ingeniería, salón 9",
+          "materia": "F304"
+        },
+        {
+          "dia": 3,
+          "inicio": "14:00",
+          "fin": "15:00",
+          "lugar": "Edificio Ingeniería, salón 109",
+          "materia": "F704"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Rafael",
+    "apellidoPaterno": "Lozano",
+    "apellidoMaterno": "Ibarra",
+    "correo": "rli662@alumno.ipn.mx",
+    "boleta": "2026151403",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "I",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Marketing, Derecho fiscal.",
+      "materias": [
+        "I207",
+        "I306",
+        "I102"
+      ],
+      "horarios": [
+        {
+          "dia": 3,
+          "inicio": "14:00",
+          "fin": "15:00",
+          "lugar": "Edificio Ingeniería, salón 207",
+          "materia": "I207"
+        },
+        {
+          "dia": 5,
+          "inicio": "10:00",
+          "fin": "11:00",
+          "lugar": "Edificio Ingeniería, salón 10",
+          "materia": "I306"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Aarón",
+    "apellidoPaterno": "Montiel",
+    "apellidoMaterno": "Lozano",
+    "correo": "aml956@alumno.ipn.mx",
+    "boleta": "2026609205",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "C",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Herramientas multimedia, Redes y conectividad.",
+      "materias": [
+        "C203",
+        "C505",
+        "C708"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "08:00",
+          "fin": "09:00",
+          "lugar": "Edificio Ingeniería, salón 305",
+          "materia": "C203"
+        },
+        {
+          "dia": 3,
+          "inicio": "10:00",
+          "fin": "11:00",
+          "lugar": "Edificio Ingeniería, salón 8",
+          "materia": "C505"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Saúl",
+    "apellidoPaterno": "Bautista",
+    "apellidoMaterno": "Figueroa",
+    "correo": "sbf590@alumno.ipn.mx",
+    "boleta": "2024842701",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "A",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Métodos matemáticos, Estadística.",
+      "materias": [
+        "A304",
+        "A301",
+        "A410"
+      ],
+      "horarios": [
+        {
+          "dia": 3,
+          "inicio": "10:00",
+          "fin": "11:00",
+          "lugar": "Edificio Sociales, salón 307",
+          "materia": "A304"
+        },
+        {
+          "dia": 4,
+          "inicio": "19:00",
+          "fin": "20:00",
+          "lugar": "Edificio Sociales, salón 110",
+          "materia": "A301"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Gael",
+    "apellidoPaterno": "Delgado",
+    "apellidoMaterno": "Palacios",
+    "correo": "gdp233@alumno.ipn.mx",
+    "boleta": "2023450741",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "N",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Arquitectura y organización de las computadoras, Ingeniería económica.",
+      "materias": [
+        "N305",
+        "N602",
+        "N101"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "19:00",
+          "fin": "20:00",
+          "lugar": "Edificio Ingeniería, salón 306",
+          "materia": "N305"
+        },
+        {
+          "dia": 5,
+          "inicio": "09:00",
+          "fin": "10:00",
+          "lugar": "Edificio Ingeniería, salón 102",
+          "materia": "N602"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Julián",
+    "apellidoPaterno": "Arriaga",
+    "apellidoMaterno": "Cabrera",
+    "correo": "jac111@alumno.ipn.mx",
+    "boleta": "2023060032",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "T",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Cálculo diferencial, Mecánica clásica.",
+      "materias": [
+        "T201",
+        "T202",
+        "T503"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "15:00",
+          "fin": "16:00",
+          "lugar": "Edificio Ingeniería, salón 7",
+          "materia": "T201"
+        },
+        {
+          "dia": 4,
+          "inicio": "19:00",
+          "fin": "20:00",
+          "lugar": "Edificio Ingeniería, salón 308",
+          "materia": "T202"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Rafael",
+    "apellidoPaterno": "Ochoa",
+    "apellidoMaterno": "Domínguez",
+    "correo": "rod401@alumno.ipn.mx",
+    "boleta": "2022481665",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "F",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Vías y diseño geométrico del trazo, Material rodante.",
+      "materias": [
+        "F504",
+        "F304",
+        "F606"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "10:00",
+          "fin": "11:00",
+          "lugar": "Edificio Ingeniería, salón 307",
+          "materia": "F504"
+        },
+        {
+          "dia": 4,
+          "inicio": "15:00",
+          "fin": "16:00",
+          "lugar": "Edificio Ingeniería, salón 103",
+          "materia": "F304"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Itzel",
+    "apellidoPaterno": "Urbina",
+    "apellidoMaterno": "Rangel",
+    "correo": "iur514@alumno.ipn.mx",
+    "boleta": "2023024007",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "I",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Sistemas de fabricación, Comunicación profesional interdisciplinaria.",
+      "materias": [
+        "I406",
+        "I104",
+        "I408"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "13:00",
+          "fin": "14:00",
+          "lugar": "Edificio Ingeniería, salón 204",
+          "materia": "I406"
+        },
+        {
+          "dia": 4,
+          "inicio": "09:00",
+          "fin": "10:00",
+          "lugar": "Edificio Ingeniería, salón 7",
+          "materia": "I104"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Ximena",
+    "apellidoPaterno": "Palacios",
+    "apellidoMaterno": "Ibarra",
+    "correo": "xpi469@alumno.ipn.mx",
+    "boleta": "2026744042",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "C",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Metodología de la investigación, Probabilidad.",
+      "materias": [
+        "C207",
+        "C301",
+        "C302"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "13:00",
+          "fin": "14:00",
+          "lugar": "Edificio Ingeniería, salón 306",
+          "materia": "C207"
+        },
+        {
+          "dia": 4,
+          "inicio": "11:00",
+          "fin": "12:00",
+          "lugar": "Edificio Ingeniería, salón 5",
+          "materia": "C301"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Diego",
+    "apellidoPaterno": "Fuentes",
+    "apellidoMaterno": "Medina",
+    "correo": "dfm249@alumno.ipn.mx",
+    "boleta": "2023006915",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "A",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Métodos matemáticos, Modelos deterministicos de investigación de operaciones.",
+      "materias": [
+        "A304",
+        "A506",
+        "A301"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "10:00",
+          "fin": "11:00",
+          "lugar": "Edificio Sociales, salón 307",
+          "materia": "A304"
+        },
+        {
+          "dia": 5,
+          "inicio": "14:00",
+          "fin": "15:00",
+          "lugar": "Edificio Sociales, salón 4",
+          "materia": "A506"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Camila",
+    "apellidoPaterno": "Trejo",
+    "apellidoMaterno": "Medina",
+    "correo": "ctm716@alumno.ipn.mx",
+    "boleta": "2026068898",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "N",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Algoritmos computacionales, Ingeniería de requerimientos.",
+      "materias": [
+        "N302",
+        "N303",
+        "N506"
+      ],
+      "horarios": [
+        {
+          "dia": 1,
+          "inicio": "13:00",
+          "fin": "14:00",
+          "lugar": "Edificio Ingeniería, salón 310",
+          "materia": "N302"
+        },
+        {
+          "dia": 3,
+          "inicio": "12:00",
+          "fin": "13:00",
+          "lugar": "Edificio Ingeniería, salón 104",
+          "materia": "N303"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Héctor",
+    "apellidoPaterno": "Espinoza",
+    "apellidoMaterno": "Corona",
+    "correo": "hec617@alumno.ipn.mx",
+    "boleta": "2022105126",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "T",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Metodología de la ingeniería, Elementos del cálculo vectorial.",
+      "materias": [
+        "T105",
+        "T102",
+        "T201"
+      ],
+      "horarios": [
+        {
+          "dia": 2,
+          "inicio": "12:00",
+          "fin": "13:00",
+          "lugar": "Edificio Ingeniería, salón 302",
+          "materia": "T105"
+        },
+        {
+          "dia": 5,
+          "inicio": "08:00",
+          "fin": "09:00",
+          "lugar": "Edificio Ingeniería, salón 305",
+          "materia": "T102"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Nayeli",
+    "apellidoPaterno": "Cabrera",
+    "apellidoMaterno": "Rosales",
+    "correo": "ncr300@alumno.ipn.mx",
+    "boleta": "2025585469",
+    "roles": [
+      "Alumno",
+      "Tutor"
+    ],
+    "tipoTutor": "AlumnoTutor",
+    "carrera": "F",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": {
+      "biografia": "Tutorías de Transporte multimodal, Suministro de combustible y energía eléctrica.",
+      "materias": [
+        "F706",
+        "F406",
+        "F105"
+      ],
+      "horarios": [
+        {
+          "dia": 4,
+          "inicio": "18:00",
+          "fin": "19:00",
+          "lugar": "Edificio Ingeniería, salón 208",
+          "materia": "F706"
+        },
+        {
+          "dia": 5,
+          "inicio": "12:00",
+          "fin": "13:00",
+          "lugar": "Edificio Ingeniería, salón 201",
+          "materia": "F406"
+        }
+      ]
+    }
+  },
+  {
+    "nombre": "Iván",
+    "apellidoPaterno": "Corona",
+    "apellidoMaterno": "Navarro",
+    "correo": "icn663@alumno.ipn.mx",
+    "boleta": "2024486176",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Sofía",
+    "apellidoPaterno": "Peralta",
+    "apellidoMaterno": "Espinoza",
+    "correo": "spe910@alumno.ipn.mx",
+    "boleta": "2024903238",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Julián",
+    "apellidoPaterno": "Figueroa",
+    "apellidoMaterno": "Escobar",
+    "correo": "jfe723@alumno.ipn.mx",
+    "boleta": "2022564325",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Joel",
+    "apellidoPaterno": "Rosales",
+    "apellidoMaterno": "Domínguez",
+    "correo": "jrd474@alumno.ipn.mx",
+    "boleta": "2022235488",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Paola",
+    "apellidoPaterno": "Herrera",
+    "apellidoMaterno": "Urbina",
+    "correo": "phu808@alumno.ipn.mx",
+    "boleta": "2024998817",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Abril",
+    "apellidoPaterno": "Arriaga",
+    "apellidoMaterno": "Corona",
+    "correo": "aac408@alumno.ipn.mx",
+    "boleta": "2023837450",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Bruno",
+    "apellidoPaterno": "Villegas",
+    "apellidoMaterno": "Rosales",
+    "correo": "bvr859@alumno.ipn.mx",
+    "boleta": "2023008886",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Néstor",
+    "apellidoPaterno": "Figueroa",
+    "apellidoMaterno": "Galindo",
+    "correo": "nfg349@alumno.ipn.mx",
+    "boleta": "2024330262",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Villegas",
+    "apellidoMaterno": "Valdés",
+    "correo": "uvv827@alumno.ipn.mx",
+    "boleta": "2026342175",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 3,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Marco",
+    "apellidoPaterno": "Villegas",
+    "apellidoMaterno": "Corona",
+    "correo": "mvc311@alumno.ipn.mx",
+    "boleta": "2023201784",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 1,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Valeria",
+    "apellidoPaterno": "Figueroa",
+    "apellidoMaterno": "Corona",
+    "correo": "vfc106@alumno.ipn.mx",
+    "boleta": "2023249230",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Diego",
+    "apellidoPaterno": "Barrios",
+    "apellidoMaterno": "Peralta",
+    "correo": "dbp210@alumno.ipn.mx",
+    "boleta": "2024177352",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Solís",
+    "apellidoMaterno": "Aguirre",
+    "correo": "usa509@alumno.ipn.mx",
+    "boleta": "2025127888",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Palacios",
+    "apellidoMaterno": "Barrios",
+    "correo": "upb957@alumno.ipn.mx",
+    "boleta": "2024354219",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Camila",
+    "apellidoPaterno": "Guzmán",
+    "apellidoMaterno": "Fuentes",
+    "correo": "cgf807@alumno.ipn.mx",
+    "boleta": "2026870975",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Camila",
+    "apellidoPaterno": "Villegas",
+    "apellidoMaterno": "Palacios",
+    "correo": "cvp379@alumno.ipn.mx",
+    "boleta": "2023295471",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ximena",
+    "apellidoPaterno": "Palacios",
+    "apellidoMaterno": "Navarro",
+    "correo": "xpn222@alumno.ipn.mx",
+    "boleta": "2025815851",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Karla",
+    "apellidoPaterno": "Corona",
+    "apellidoMaterno": "Espinoza",
+    "correo": "kce177@alumno.ipn.mx",
+    "boleta": "2024936954",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Bruno",
+    "apellidoPaterno": "Aguirre",
+    "apellidoMaterno": "Lozano",
+    "correo": "bal594@alumno.ipn.mx",
+    "boleta": "2026765798",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Mariana",
+    "apellidoPaterno": "Herrera",
+    "apellidoMaterno": "Rangel",
+    "correo": "mhr486@alumno.ipn.mx",
+    "boleta": "2025514816",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Leonardo",
+    "apellidoPaterno": "Navarro",
+    "apellidoMaterno": "Juárez",
+    "correo": "lnj116@alumno.ipn.mx",
+    "boleta": "2025598704",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Gael",
+    "apellidoPaterno": "Peralta",
+    "apellidoMaterno": "Valdés",
+    "correo": "gpv438@alumno.ipn.mx",
+    "boleta": "2025110791",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Adrián",
+    "apellidoPaterno": "Trejo",
+    "apellidoMaterno": "Solís",
+    "correo": "ats735@alumno.ipn.mx",
+    "boleta": "2024190243",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Héctor",
+    "apellidoPaterno": "Arriaga",
+    "apellidoMaterno": "Rangel",
+    "correo": "har999@alumno.ipn.mx",
+    "boleta": "2025282069",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 1,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "César",
+    "apellidoPaterno": "Urbina",
+    "apellidoMaterno": "Medina",
+    "correo": "cum407@alumno.ipn.mx",
+    "boleta": "2026042740",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Aarón",
+    "apellidoPaterno": "Palacios",
+    "apellidoMaterno": "Rosales",
+    "correo": "apr966@alumno.ipn.mx",
+    "boleta": "2023163894",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 3,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Giselle",
+    "apellidoPaterno": "Peralta",
+    "apellidoMaterno": "Barrios",
+    "correo": "gpb455@alumno.ipn.mx",
+    "boleta": "2022831585",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Néstor",
+    "apellidoPaterno": "Montiel",
+    "apellidoMaterno": "Salgado",
+    "correo": "nms382@alumno.ipn.mx",
+    "boleta": "2026391459",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 3,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Lucía",
+    "apellidoPaterno": "Medina",
+    "apellidoMaterno": "Montiel",
+    "correo": "lmm154@alumno.ipn.mx",
+    "boleta": "2022728751",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Arriaga",
+    "apellidoMaterno": "Guzmán",
+    "correo": "uag603@alumno.ipn.mx",
+    "boleta": "2024137604",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 3,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Tadeo",
+    "apellidoPaterno": "Navarro",
+    "apellidoMaterno": "Medina",
+    "correo": "tnm652@alumno.ipn.mx",
+    "boleta": "2023611474",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 3,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Dafne",
+    "apellidoPaterno": "Espinoza",
+    "apellidoMaterno": "Juárez",
+    "correo": "dej318@alumno.ipn.mx",
+    "boleta": "2023346667",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Mateo",
+    "apellidoPaterno": "Valdés",
+    "apellidoMaterno": "Palacios",
+    "correo": "mvp825@alumno.ipn.mx",
+    "boleta": "2026473974",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Rangel",
+    "apellidoMaterno": "Cabrera",
+    "correo": "urc989@alumno.ipn.mx",
+    "boleta": "2023421284",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ximena",
+    "apellidoPaterno": "Tapia",
+    "apellidoMaterno": "Salgado",
+    "correo": "xts531@alumno.ipn.mx",
+    "boleta": "2024052403",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Iván",
+    "apellidoPaterno": "Ochoa",
+    "apellidoMaterno": "Espinoza",
+    "correo": "ioe259@alumno.ipn.mx",
+    "boleta": "2026617151",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Julián",
+    "apellidoPaterno": "Escobar",
+    "apellidoMaterno": "Navarro",
+    "correo": "jen646@alumno.ipn.mx",
+    "boleta": "2025262515",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Karla",
+    "apellidoPaterno": "Peralta",
+    "apellidoMaterno": "Rangel",
+    "correo": "kpr417@alumno.ipn.mx",
+    "boleta": "2026249112",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Karla",
+    "apellidoPaterno": "Guzmán",
+    "apellidoMaterno": "Domínguez",
+    "correo": "kgd210@alumno.ipn.mx",
+    "boleta": "2023934528",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Gael",
+    "apellidoPaterno": "Guzmán",
+    "apellidoMaterno": "Becerra",
+    "correo": "ggb265@alumno.ipn.mx",
+    "boleta": "2023366321",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 4,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Camila",
+    "apellidoPaterno": "Villegas",
+    "apellidoMaterno": "Fuentes",
+    "correo": "cvf546@alumno.ipn.mx",
+    "boleta": "2023169771",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Iván",
+    "apellidoPaterno": "Salgado",
+    "apellidoMaterno": "Villegas",
+    "correo": "isv278@alumno.ipn.mx",
+    "boleta": "2022286885",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Marco",
+    "apellidoPaterno": "Cisneros",
+    "apellidoMaterno": "Trejo",
+    "correo": "mct779@alumno.ipn.mx",
+    "boleta": "2022505184",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 1,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Omar",
+    "apellidoPaterno": "Rangel",
+    "apellidoMaterno": "Villegas",
+    "correo": "orv457@alumno.ipn.mx",
+    "boleta": "2022708295",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Emiliano",
+    "apellidoPaterno": "Salgado",
+    "apellidoMaterno": "Arriaga",
+    "correo": "esa716@alumno.ipn.mx",
+    "boleta": "2026443662",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Omar",
+    "apellidoPaterno": "Rangel",
+    "apellidoMaterno": "Ochoa",
+    "correo": "oro111@alumno.ipn.mx",
+    "boleta": "2025915657",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ulises",
+    "apellidoPaterno": "Rangel",
+    "apellidoMaterno": "Urbina",
+    "correo": "uru365@alumno.ipn.mx",
+    "boleta": "2025693646",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ilse",
+    "apellidoPaterno": "Rangel",
+    "apellidoMaterno": "Villegas",
+    "correo": "irv527@alumno.ipn.mx",
+    "boleta": "2025867263",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Ilse",
+    "apellidoPaterno": "Tapia",
+    "apellidoMaterno": "Villegas",
+    "correo": "itv269@alumno.ipn.mx",
+    "boleta": "2023266046",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Marco",
+    "apellidoPaterno": "Herrera",
+    "apellidoMaterno": "Urbina",
+    "correo": "mhu274@alumno.ipn.mx",
+    "boleta": "2026638353",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Camila",
+    "apellidoPaterno": "Ibarra",
+    "apellidoMaterno": "Solís",
+    "correo": "cis566@alumno.ipn.mx",
+    "boleta": "2024212844",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Bruno",
+    "apellidoPaterno": "Aguirre",
+    "apellidoMaterno": "Palacios",
+    "correo": "bap483@alumno.ipn.mx",
+    "boleta": "2023344040",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 1,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Julián",
+    "apellidoPaterno": "Herrera",
+    "apellidoMaterno": "Figueroa",
+    "correo": "jhf636@alumno.ipn.mx",
+    "boleta": "2022953414",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Saúl",
+    "apellidoPaterno": "Villegas",
+    "apellidoMaterno": "Lozano",
+    "correo": "svl156@alumno.ipn.mx",
+    "boleta": "2023756975",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Marco",
+    "apellidoPaterno": "Guzmán",
+    "apellidoMaterno": "Orozco",
+    "correo": "mgo787@alumno.ipn.mx",
+    "boleta": "2025336075",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "César",
+    "apellidoPaterno": "Zamora",
+    "apellidoMaterno": "Palacios",
+    "correo": "czp934@alumno.ipn.mx",
+    "boleta": "2025099027",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 2,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Bruno",
+    "apellidoPaterno": "Barrios",
+    "apellidoMaterno": "Peralta",
+    "correo": "bbp607@alumno.ipn.mx",
+    "boleta": "2022726200",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "A",
+    "semestre": 5,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Lucía",
+    "apellidoPaterno": "Trejo",
+    "apellidoMaterno": "Palacios",
+    "correo": "ltp404@alumno.ipn.mx",
+    "boleta": "2023951122",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "N",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Diego",
+    "apellidoPaterno": "Palacios",
+    "apellidoMaterno": "Bautista",
+    "correo": "dpb101@alumno.ipn.mx",
+    "boleta": "2023942111",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "T",
+    "semestre": 8,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Diego",
+    "apellidoPaterno": "Galindo",
+    "apellidoMaterno": "Ochoa",
+    "correo": "dgo105@alumno.ipn.mx",
+    "boleta": "2022041579",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "F",
+    "semestre": 3,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Fernanda",
+    "apellidoPaterno": "Barrios",
+    "apellidoMaterno": "Villegas",
+    "correo": "fbv408@alumno.ipn.mx",
+    "boleta": "2024775233",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "I",
+    "semestre": 6,
+    "academia": null,
+    "perfilTutor": null
+  },
+  {
+    "nombre": "Héctor",
+    "apellidoPaterno": "Juárez",
+    "apellidoMaterno": "Cabrera",
+    "correo": "hjc919@alumno.ipn.mx",
+    "boleta": "2025833563",
+    "roles": [
+      "Alumno"
+    ],
+    "tipoTutor": "Ninguno",
+    "carrera": "C",
+    "semestre": 7,
+    "academia": null,
+    "perfilTutor": null
+  }
+]

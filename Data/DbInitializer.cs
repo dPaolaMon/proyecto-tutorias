@@ -34,6 +34,15 @@ namespace tutorias.Data
             var carreraInformatica = await context.Carreras.FirstOrDefaultAsync(c => c.Clave == "N")
                 ?? await context.Carreras.FirstOrDefaultAsync();
 
+            // Usuarios de demostración (solo si se activan por configuración)
+            var configuracion = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+            if (configuracion.GetValue<bool>("SEMBRAR_USUARIOS_DEMO"))
+            {
+                var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>()
+                    .CreateLogger(nameof(UsuariosDemoSeeder));
+                await UsuariosDemoSeeder.SeedAsync(context, userManager, logger);
+            }
+
             // 3. Usuario Coordinador de Prueba
             var coordEmail = "coordinacion@ipn.mx";
             var coordUser = await userManager.FindByEmailAsync(coordEmail);
