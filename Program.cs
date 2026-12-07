@@ -48,6 +48,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.User.RequireUniqueEmail = true;
     options.SignIn.RequireConfirmedEmail = true;
     options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
+    options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddErrorDescriber<IdentityErrorDescriberEs>()
@@ -57,12 +58,6 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.Zero;
-});
-
-// El enlace de recuperación de contraseña vence a los 5 minutos
-builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
-{
-    options.TokenLifespan = TimeSpan.FromMinutes(5);
 });
 
 // Configuración de cookies de autenticación
@@ -103,6 +98,8 @@ else
 
 // Add services to the container.
 builder.Services.AddScoped<tutorias.Services.IUserProfileService, tutorias.Services.UserProfileService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<tutorias.Services.ICodigoCuentaService, tutorias.Services.CodigoCuentaService>();
 builder.Services.AddScoped<tutorias.Services.ICoordinacionService, tutorias.Services.CoordinacionService>();
 builder.Services.AddScoped<tutorias.Services.ITutorSolicitudService, tutorias.Services.TutorSolicitudService>();
 builder.Services.AddScoped<tutorias.Services.ITutorPerfilService, tutorias.Services.TutorPerfilService>();
