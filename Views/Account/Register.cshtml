@@ -48,7 +48,8 @@
 
                     <div class="mb-3">
                         <label asp-for="Password" class="form-label fw-medium"></label>
-                        <input asp-for="Password" class="form-control form-control-lg" type="password" maxlength="100" />
+                        <input asp-for="Password" class="form-control form-control-lg" type="password" />
+                        <div class="form-text text-muted small">Mínimo 8 y máximo 20 caracteres; incluye al menos una letra minúscula y un número.</div>
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 

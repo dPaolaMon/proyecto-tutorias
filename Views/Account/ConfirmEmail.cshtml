@@ -30,7 +30,7 @@
 
                     <div class="mb-4">
                         <label asp-for="Code" class="form-label fw-medium"></label>
-                        <input asp-for="Code" class="form-control form-control-lg text-center" inputmode="numeric" autocomplete="one-time-code" maxlength="11" />
+                        <input asp-for="Code" class="form-control form-control-lg text-center" inputmode="numeric" autocomplete="one-time-code" maxlength="20" />
                         <span asp-validation-for="Code" class="text-danger small"></span>
                     </div>
 
@@ -47,4 +47,28 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const codeInput = document.getElementById('Code');
+            if (!codeInput) return;
+
+            const limpiarCodigo = (valor) => (valor || '').replace(/\D/g, '').slice(0, 6);
+
+            codeInput.addEventListener('paste', function (e) {
+                const texto = (e.clipboardData || window.clipboardData)?.getData('text');
+                if (typeof texto === 'string') {
+                    e.preventDefault();
+                    codeInput.value = limpiarCodigo(texto);
+                    codeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+
+            codeInput.addEventListener('input', function () {
+                const limpio = limpiarCodigo(codeInput.value);
+                if (codeInput.value !== limpio) {
+                    codeInput.value = limpio;
+                }
+            });
+        })();
+    </script>
 }

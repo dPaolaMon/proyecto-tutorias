@@ -95,6 +95,9 @@ namespace tutorias.Services
 
         private static string Huella(string codigo) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(codigo)));
 
-        private static string Limpiar(string codigo) => codigo.Replace(" ", string.Empty).Trim();
+        private static string Limpiar(string codigo)
+            => string.IsNullOrEmpty(codigo)
+                ? string.Empty
+                : new string(codigo.Where(char.IsDigit).ToArray());
     }
 }

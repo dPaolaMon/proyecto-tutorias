@@ -1,21 +1,25 @@
 using System.ComponentModel.DataAnnotations;
+using tutorias.Helpers;
 
 namespace tutorias.Models.ViewModels
 {
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "El nombre es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El nombre no puede exceder 100 caracteres.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         [Display(Name = "Nombre(s)")]
         public string Nombre { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El apellido paterno es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El apellido paterno no puede exceder 100 caracteres.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El apellido paterno debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         [Display(Name = "Apellido Paterno")]
         public string ApellidoPaterno { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El apellido materno es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El apellido materno no puede exceder 100 caracteres.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El apellido materno debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         [Display(Name = "Apellido Materno")]
         public string ApellidoMaterno { get; set; } = string.Empty;
 
@@ -26,17 +30,21 @@ namespace tutorias.Models.ViewModels
         public string Boleta { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El correo institucional es obligatorio.")]
+        [StringLength(AccountValidationHelper.EmailMaxLength, ErrorMessage = "El correo institucional no puede exceder 254 caracteres.")]
         [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
+        [CorreoInstitucionalIpn]
         [Display(Name = "Correo Institucional")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]
-        [StringLength(20, ErrorMessage = "La {0} debe tener entre {2} y {1} caracteres.", MinimumLength = 8)]
+        [StringLength(AccountValidationHelper.PasswordMaxLength, ErrorMessage = "La {0} debe tener entre {2} y {1} caracteres.", MinimumLength = AccountValidationHelper.PasswordMinLength)]
+        [RegularExpression(AccountValidationHelper.PasswordComplexityRegex, ErrorMessage = AccountValidationHelper.PasswordComplexityErrorMessage)]
         [DataType(DataType.Password)]
         [Display(Name = "Contraseña")]
         public string Password { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Confirma tu contraseña.")]
+        [StringLength(AccountValidationHelper.PasswordMaxLength, ErrorMessage = "La confirmación de contraseña no puede exceder 20 caracteres.")]
         [DataType(DataType.Password)]
         [Display(Name = "Confirmar contraseña")]
         [Compare("Password", ErrorMessage = "La contraseña y la confirmación no coinciden.")]
@@ -46,12 +54,13 @@ namespace tutorias.Models.ViewModels
     public class LoginViewModel
     {
         [Required(ErrorMessage = "El correo institucional es obligatorio.")]
+        [StringLength(AccountValidationHelper.EmailMaxLength, ErrorMessage = "El correo institucional no puede exceder 254 caracteres.")]
         [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
         [Display(Name = "Correo Institucional")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]
-        [StringLength(20, ErrorMessage = "Correo o contraseña incorrectos.", MinimumLength = 8)]
+        [StringLength(100, ErrorMessage = "Correo o contraseña incorrectos.")]
         [DataType(DataType.Password)]
         [Display(Name = "Contraseña")]
         public string Password { get; set; } = string.Empty;
@@ -66,11 +75,11 @@ namespace tutorias.Models.ViewModels
         public int? CarreraId { get; set; }
 
         [StringLength(150, ErrorMessage = "La academia no puede exceder 150 caracteres.")]
-        [RegularExpression(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$", ErrorMessage = "La academia solo debe contener letras y espacios.")]
+        [RegularExpression(AccountValidationHelper.AcademiaRegex, ErrorMessage = AccountValidationHelper.AcademiaErrorMessage)]
         [Display(Name = "Academia")]
         public string? Academia { get; set; }
 
-        [Range(1, 12, ErrorMessage = "El semestre debe estar entre 1 y 12.")]
+        [Range(AccountValidationHelper.SemestreMinimo, AccountValidationHelper.SemestreMaximo, ErrorMessage = "El semestre debe estar entre 1 y 12.")]
         [Display(Name = "Semestre")]
         public int? Semestre { get; set; }
 
@@ -105,17 +114,20 @@ namespace tutorias.Models.ViewModels
     public class EditProfileViewModel
     {
         [Required(ErrorMessage = "El nombre es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El nombre no puede exceder 100 caracteres.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         [Display(Name = "Nombre(s)")]
         public string Nombre { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El apellido paterno es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El apellido paterno no puede exceder 100 caracteres.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El apellido paterno debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         [Display(Name = "Apellido Paterno")]
         public string ApellidoPaterno { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El apellido materno es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El apellido materno no puede exceder 100 caracteres.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El apellido materno debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         [Display(Name = "Apellido Materno")]
         public string ApellidoMaterno { get; set; } = string.Empty;
 
@@ -133,11 +145,11 @@ namespace tutorias.Models.ViewModels
         public int? CarreraId { get; set; }
 
         [StringLength(150, ErrorMessage = "La academia no puede exceder 150 caracteres.")]
-        [RegularExpression(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$", ErrorMessage = "La academia solo debe contener letras y espacios.")]
+        [RegularExpression(AccountValidationHelper.AcademiaRegex, ErrorMessage = AccountValidationHelper.AcademiaErrorMessage)]
         [Display(Name = "Academia")]
         public string? Academia { get; set; }
 
-        [Range(1, 12, ErrorMessage = "El semestre debe estar entre 1 y 12.")]
+        [Range(AccountValidationHelper.SemestreMinimo, AccountValidationHelper.SemestreMaximo, ErrorMessage = "El semestre debe estar entre 1 y 12.")]
         [Display(Name = "Semestre actual")]
         public int? Semestre { get; set; }
 
@@ -162,7 +174,9 @@ namespace tutorias.Models.ViewModels
     public class ConfirmEmailViewModel
     {
         [Required(ErrorMessage = "El correo institucional es obligatorio.")]
+        [StringLength(AccountValidationHelper.EmailMaxLength, ErrorMessage = "El correo institucional no puede exceder 254 caracteres.")]
         [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
+        [CorreoInstitucionalIpn]
         [Display(Name = "Correo Institucional")]
         public string Email { get; set; } = string.Empty;
 
@@ -175,7 +189,9 @@ namespace tutorias.Models.ViewModels
     public class ResendConfirmationEmailViewModel
     {
         [Required(ErrorMessage = "El correo institucional es obligatorio.")]
+        [StringLength(AccountValidationHelper.EmailMaxLength, ErrorMessage = "El correo institucional no puede exceder 254 caracteres.")]
         [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
+        [CorreoInstitucionalIpn]
         [Display(Name = "Correo Institucional")]
         public string Email { get; set; } = string.Empty;
     }
@@ -183,7 +199,9 @@ namespace tutorias.Models.ViewModels
     public class ForgotPasswordViewModel
     {
         [Required(ErrorMessage = "El correo institucional es obligatorio.")]
+        [StringLength(AccountValidationHelper.EmailMaxLength, ErrorMessage = "El correo institucional no puede exceder 254 caracteres.")]
         [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
+        [CorreoInstitucionalIpn]
         [Display(Name = "Correo Institucional")]
         public string Email { get; set; } = string.Empty;
     }
@@ -191,7 +209,10 @@ namespace tutorias.Models.ViewModels
     public class ResetPasswordViewModel
     {
         [Required(ErrorMessage = "El correo institucional es obligatorio.")]
+        [StringLength(AccountValidationHelper.EmailMaxLength, ErrorMessage = "El correo institucional no puede exceder 254 caracteres.")]
         [EmailAddress(ErrorMessage = "Formato de correo inválido.")]
+        [CorreoInstitucionalIpn]
+        [Display(Name = "Correo Institucional")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Escribe el código que recibiste.")]
@@ -200,12 +221,14 @@ namespace tutorias.Models.ViewModels
         public string Code { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]
-        [StringLength(20, ErrorMessage = "La {0} debe tener entre {2} y {1} caracteres.", MinimumLength = 8)]
+        [StringLength(AccountValidationHelper.PasswordMaxLength, ErrorMessage = "La {0} debe tener entre {2} y {1} caracteres.", MinimumLength = AccountValidationHelper.PasswordMinLength)]
+        [RegularExpression(AccountValidationHelper.PasswordComplexityRegex, ErrorMessage = AccountValidationHelper.PasswordComplexityErrorMessage)]
         [DataType(DataType.Password)]
         [Display(Name = "Nueva Contraseña")]
         public string Password { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Confirma tu contraseña.")]
+        [StringLength(AccountValidationHelper.PasswordMaxLength, ErrorMessage = "La confirmación de contraseña no puede exceder 20 caracteres.")]
         [DataType(DataType.Password)]
         [Display(Name = "Confirmar nueva contraseña")]
         [Compare("Password", ErrorMessage = "La contraseña y la confirmación no coinciden.")]

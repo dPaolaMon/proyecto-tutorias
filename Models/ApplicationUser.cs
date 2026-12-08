@@ -1,21 +1,25 @@
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using tutorias.Helpers;
 
 namespace tutorias.Models
 {
     public class ApplicationUser : IdentityUser
     {
         [Required]
-        [StringLength(100)]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El campo debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         public string Nombre { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(100)]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El campo debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         public string ApellidoPaterno { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(100)]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "El campo debe tener entre 2 y 100 caracteres.")]
+        [RegularExpression(AccountValidationHelper.NombreRegex, ErrorMessage = AccountValidationHelper.NombreErrorMessage)]
         public string ApellidoMaterno { get; set; } = string.Empty;
 
         [NotMapped]
@@ -39,7 +43,7 @@ namespace tutorias.Models
         public Carrera? Carrera { get; set; }
 
         [StringLength(150)]
-        [RegularExpression(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$", ErrorMessage = "La academia solo puede contener letras y espacios.")]
+        [RegularExpression(AccountValidationHelper.AcademiaRegex, ErrorMessage = AccountValidationHelper.AcademiaErrorMessage)]
         public string? Academia { get; set; }
 
         public int? Semestre { get; set; }

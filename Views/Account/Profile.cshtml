@@ -200,15 +200,20 @@
                     <h5 class="modal-title fw-bold" id="modalBajaLabel">Confirmar Baja de Perfil</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <form asp-action="DeleteProfile" method="post">
+                <form asp-action="DeleteProfile" method="post" id="formBajaCuentaModal">
                     @Html.AntiForgeryToken()
+                    <input type="hidden" name="origenModal" value="true" />
                     <div class="modal-body p-4">
                         <p class="text-muted small mb-3">
                             Al dar de baja tu perfil, tu cuenta quedará desactivada y tus permisos suspendidos. Podrás reactivarla nuevamente en cualquier momento desde esta misma pantalla de perfil.
                         </p>
                         <div class="mb-3">
                             <label for="motivoBajaModal" class="form-label fw-medium small">Motivo de la baja (Opcional):</label>
-                            <textarea id="motivoBajaModal" name="MotivoBaja" class="form-control" rows="2" placeholder="Indica el motivo de la baja..."></textarea>
+                            <textarea id="motivoBajaModal" name="MotivoBaja" class="form-control" rows="2" maxlength="500" placeholder="Indica el motivo de la baja..."></textarea>
+                            <div class="d-flex justify-content-between align-items-center mt-1 small">
+                                <span id="motivoBajaModalError" class="text-danger"></span>
+                                <span id="motivoBajaModalContador" class="text-muted">0 / 500</span>
+                            </div>
                         </div>
                         <div class="form-check p-3 bg-light rounded border">
                             <input class="form-check-input ms-0 me-2" type="checkbox" id="confirmarBajaModal" name="ConfirmarBaja" value="true" required />
@@ -225,4 +230,41 @@
             </div>
         </div>
     </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const textarea = document.getElementById('motivoBajaModal');
+            const contador = document.getElementById('motivoBajaModalContador');
+            const errorSpan = document.getElementById('motivoBajaModalError');
+            const form = document.getElementById('formBajaCuentaModal');
+            if (!textarea || !contador || !form) return;
+
+            const actualizarContador = () => {
+                const longitud = textarea.value.length;
+                contador.textContent = `${longitud} / 500`;
+                if (longitud > 500) {
+                    contador.classList.remove('text-muted');
+                    contador.classList.add('text-danger', 'fw-semibold');
+                    if (errorSpan) errorSpan.textContent = 'El motivo no puede exceder 500 caracteres.';
+                } else {
+                    contador.classList.remove('text-danger', 'fw-semibold');
+                    contador.classList.add('text-muted');
+                    if (errorSpan) errorSpan.textContent = '';
+                }
+            };
+
+            textarea.addEventListener('input', actualizarContador);
+            form.addEventListener('submit', function (e) {
+                if (textarea.value.length > 500) {
+                    e.preventDefault();
+                    actualizarContador();
+                }
+            });
+
+            actualizarContador();
+        })();
+    </script>
 }

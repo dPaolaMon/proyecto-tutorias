@@ -58,7 +58,7 @@
                         <!-- Academia (para docentes) -->
                         <div class="mb-3">
                             <label asp-for="Academia" class="form-label fw-medium"></label>
-                            <input asp-for="Academia" class="form-control form-control-lg" />
+                            <input asp-for="Academia" class="form-control form-control-lg" required data-val-required="Debe ingresar el nombre de su academia." />
                             <span asp-validation-for="Academia" class="text-danger small"></span>
                         </div>
                     }
@@ -76,12 +76,8 @@
                         <!-- Semestre (para alumnos) -->
                         <div class="mb-3">
                             <label asp-for="Semestre" class="form-label fw-medium"></label>
-                            <select asp-for="Semestre" class="form-select form-select-lg">
+                            <select asp-for="Semestre" asp-items="ViewBag.Semestres" class="form-select form-select-lg">
                                 <option value="">-- Selecciona semestre actual --</option>
-                                @for (int i = 1; i <= 8; i++)
-                                {
-                                    <option value="@i">@i ° Semestre</option>
-                                }
                             </select>
                             <span asp-validation-for="Semestre" class="text-danger small"></span>
                         </div>

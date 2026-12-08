@@ -13,7 +13,7 @@
                         <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/>
                     </svg>
                 </div>
-                <h2 class="h4 fw-bold mb-1">Suspensión Perfil</h2>
+                <h2 class="h4 fw-bold mb-1">Suspensión de Perfil</h2>
                 <p class="mb-0 small text-white-50">Suspender mi cuenta</p>
             </div>
             <div class="card-body p-4">
@@ -21,7 +21,7 @@
                     <h6 class="fw-bold mb-1">Información importante sobre la suspensión:</h6>
                     <ul class="mb-0 ps-3">
                         <li>Tu cuenta quedará en estado <strong>desactivado</strong>.</li>
-                        <li>No podrás iniciar sesión ni participar en tutorías ni registrar asistencias.</li>
+                        <li>Mientras tu cuenta esté desactivada solo podrás acceder a tu perfil para reactivarla; no podrás participar en tutorías ni registrar asistencias.</li>
                         <li>Tus registros institucionales previos se conservarán.</li>
                     </ul>
                 </div>
@@ -33,7 +33,10 @@
                         <label asp-for="MotivoBaja" class="form-label fw-medium"></label>
                         <textarea asp-for="MotivoBaja" class="form-control" rows="3"
                                   placeholder="Indica el motivo de la baja."></textarea>
-                        <span asp-validation-for="MotivoBaja" class="text-danger small"></span>
+                        <div class="d-flex justify-content-between align-items-center mt-1 small">
+                            <span asp-validation-for="MotivoBaja" class="text-danger"></span>
+                            <span id="motivoBajaContador" class="text-muted">0 / 500</span>
+                        </div>
                     </div>
 
                     <div class="mb-4 form-check p-3 bg-light rounded border">
@@ -61,4 +64,17 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const textarea = document.getElementById('MotivoBaja');
+            const contador = document.getElementById('motivoBajaContador');
+            if (!textarea || !contador) return;
+
+            const actualizar = () => {
+                contador.textContent = `${textarea.value.length} / 500`;
+            };
+            textarea.addEventListener('input', actualizar);
+            actualizar();
+        })();
+    </script>
 }

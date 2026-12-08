@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using tutorias.Helpers;
 using tutorias.Models;
 using tutorias.Models.ViewModels;
 using tutorias.Services;
@@ -41,11 +42,23 @@ namespace tutorias.Controllers
         {
             if (!ModelState.IsValid) return View(model);
             var emailLower = model.Email.Trim().ToLowerInvariant();
-            if (!emailLower.EndsWith("@alumno.ipn.mx") && !emailLower.EndsWith("@ipn.mx"))
+            if (!AccountValidationHelper.EsCorreoInstitucional(emailLower))
             {
-                ModelState.AddModelError("Email", "El correo debe pertenecer al dominio institucional (@alumno.ipn.mx o @ipn.mx).");
+                ModelState.AddModelError("Email", AccountValidationHelper.CorreoInstitucionalErrorMessage);
                 return View(model);
             }
+
+            var nombreNormalizado = AccountValidationHelper.NormalizarEspacios(model.Nombre);
+            var apellidoPaternoNormalizado = AccountValidationHelper.NormalizarEspacios(model.ApellidoPaterno);
+            var apellidoMaternoNormalizado = AccountValidationHelper.NormalizarEspacios(model.ApellidoMaterno);
+
+            if (nombreNormalizado.Length < 2)
+                ModelState.AddModelError("Nombre", "El nombre debe tener entre 2 y 100 caracteres.");
+            if (apellidoPaternoNormalizado.Length < 2)
+                ModelState.AddModelError("ApellidoPaterno", "El apellido paterno debe tener entre 2 y 100 caracteres.");
+            if (apellidoMaternoNormalizado.Length < 2)
+                ModelState.AddModelError("ApellidoMaterno", "El apellido materno debe tener entre 2 y 100 caracteres.");
+            if (!ModelState.IsValid) return View(model);
 
             var boletaTrimmed = model.Boleta.Trim();
             if (!boletaTrimmed.All(char.IsDigit))
@@ -66,10 +79,10 @@ namespace tutorias.Controllers
             {
                 UserName = emailLower,
                 Email = emailLower,
-                Nombre = model.Nombre.Trim(),
-                ApellidoPaterno = model.ApellidoPaterno.Trim(),
-                ApellidoMaterno = model.ApellidoMaterno.Trim(),
-                Boleta = model.Boleta.Trim(),
+                Nombre = nombreNormalizado,
+                ApellidoPaterno = apellidoPaternoNormalizado,
+                ApellidoMaterno = apellidoMaternoNormalizado,
+                Boleta = boletaTrimmed,
                 PerfilCompleto = false,
                 Activo = true
             };
@@ -99,6 +112,12 @@ namespace tutorias.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
+            if (!AccountValidationHelper.EsCorreoInstitucional(model.Email))
+            {
+                ModelState.AddModelError("Email", AccountValidationHelper.CorreoInstitucionalErrorMessage);
+                return View(model);
+            }
+
             if (!await _codigos.ConfirmarCorreoAsync(model.Email, model.Code))
             {
                 ModelState.AddModelError(string.Empty, "El código es incorrecto o ya venció. Si fallaste varias veces, espera 5 minutos y solicita uno nuevo.");
@@ -121,6 +140,12 @@ namespace tutorias.Controllers
             if (!ModelState.IsValid) return View(model);
 
             var emailLower = model.Email.Trim().ToLowerInvariant();
+            if (!AccountValidationHelper.EsCorreoInstitucional(emailLower))
+            {
+                ModelState.AddModelError("Email", AccountValidationHelper.CorreoInstitucionalErrorMessage);
+                return View(model);
+            }
+
             var user = await _userManager.FindByEmailAsync(emailLower);
             if (user != null && !user.EmailConfirmed)
             {
@@ -147,7 +172,8 @@ namespace tutorias.Controllers
             ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid) return View(model);
 
-            var user = await _userManager.FindByEmailAsync(model.Email.Trim());
+            var emailNormalizado = model.Email.Trim();
+            var user = await _userManager.FindByEmailAsync(emailNormalizado);
             if (user != null)
             {
                 if (!await _userManager.CheckPasswordAsync(user, model.Password))
@@ -172,7 +198,7 @@ namespace tutorias.Controllers
                 }
             }
 
-            var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, false);
+            var result = await _signInManager.PasswordSignInAsync(user?.UserName ?? emailNormalizado, model.Password, model.RememberMe, false);
             if (!result.Succeeded)
             {
                 ModelState.AddModelError(string.Empty, result.IsLockedOut
@@ -191,6 +217,7 @@ namespace tutorias.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction(nameof(Login));
             ViewBag.Carreras = await _profileService.GetCarrerasSelectListAsync();
+            ViewBag.Semestres = _profileService.GetSemestresSelectList();
             return View(new CompleteProfileViewModel { EsDocente = await _userManager.IsInRoleAsync(user, "Docente") });
         }
 
@@ -207,9 +234,9 @@ namespace tutorias.Controllers
                 {
                     ModelState.AddModelError("Academia", "Debe ingresar el nombre de su academia.");
                 }
-                else if (!System.Text.RegularExpressions.Regex.IsMatch(model.Academia.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"))
+                else if (!AccountValidationHelper.EsAcademiaValida(model.Academia))
                 {
-                    ModelState.AddModelError("Academia", "La academia solo debe contener letras y espacios.");
+                    ModelState.AddModelError("Academia", AccountValidationHelper.AcademiaErrorMessage);
                 }
             }
             else
@@ -227,14 +254,16 @@ namespace tutorias.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Carreras = await _profileService.GetCarrerasSelectListAsync(model.CarreraId);
+                ViewBag.Semestres = _profileService.GetSemestresSelectList(model.Semestre);
                 return View(model);
             }
 
-            var (ok, error) = await _profileService.CompleteProfileAsync(user, model);
+            var (ok, field, error) = await _profileService.CompleteProfileAsync(user, model);
             if (!ok)
             {
-                ModelState.AddModelError(string.Empty, error ?? "Error al completar el perfil.");
+                ModelState.AddModelError(field ?? string.Empty, error ?? "Error al completar el perfil.");
                 ViewBag.Carreras = await _profileService.GetCarrerasSelectListAsync(model.CarreraId);
+                ViewBag.Semestres = _profileService.GetSemestresSelectList(model.Semestre);
                 return View(model);
             }
             TempData["SuccessMessage"] = "¡Perfil completado exitosamente!";
@@ -258,6 +287,7 @@ namespace tutorias.Controllers
             var vm = await _profileService.GetEditProfileAsync(user);
             if (vm == null) return RedirectToAction(nameof(Login));
             ViewBag.Carreras = await _profileService.GetCarrerasSelectListAsync(vm.CarreraId);
+            ViewBag.Semestres = _profileService.GetSemestresSelectList(vm.Semestre);
             return View(vm);
         }
 
@@ -269,6 +299,7 @@ namespace tutorias.Controllers
 
             model.EsDocente = await _userManager.IsInRoleAsync(user, "Docente");
             model.Email = user.Email ?? string.Empty; // Inmutable
+            model.FotoUrlActual = user.FotoUrl;
 
             if (model.EsDocente)
             {
@@ -276,9 +307,9 @@ namespace tutorias.Controllers
                 {
                     ModelState.AddModelError("Academia", "Debe ingresar el nombre de su academia.");
                 }
-                else if (!System.Text.RegularExpressions.Regex.IsMatch(model.Academia.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"))
+                else if (!AccountValidationHelper.EsAcademiaValida(model.Academia))
                 {
-                    ModelState.AddModelError("Academia", "La academia solo debe contener letras y espacios.");
+                    ModelState.AddModelError("Academia", AccountValidationHelper.AcademiaErrorMessage);
                 }
             }
             else
@@ -296,14 +327,16 @@ namespace tutorias.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Carreras = await _profileService.GetCarrerasSelectListAsync(model.CarreraId);
+                ViewBag.Semestres = _profileService.GetSemestresSelectList(model.Semestre);
                 return View(model);
             }
 
-            var (ok, error) = await _profileService.UpdateProfileAsync(user, model);
+            var (ok, field, error) = await _profileService.UpdateProfileAsync(user, model);
             if (!ok)
             {
-                ModelState.AddModelError(string.Empty, error ?? "Error al actualizar perfil.");
+                ModelState.AddModelError(field ?? string.Empty, error ?? "Error al actualizar perfil.");
                 ViewBag.Carreras = await _profileService.GetCarrerasSelectListAsync(model.CarreraId);
+                ViewBag.Semestres = _profileService.GetSemestresSelectList(model.Semestre);
                 return View(model);
             }
             TempData["SuccessMessage"] = "Tu perfil ha sido actualizado correctamente.";
@@ -314,15 +347,38 @@ namespace tutorias.Controllers
         public IActionResult DeleteProfile() => View(new DeleteProfileViewModel());
 
         [Authorize, HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteProfile(DeleteProfileViewModel model)
+        public async Task<IActionResult> DeleteProfile(DeleteProfileViewModel model, bool origenModal = false)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction(nameof(Login));
-            if (!model.ConfirmarBaja) { ModelState.AddModelError("ConfirmarBaja", "Debes confirmar que deseas dar de baja tu cuenta."); return View(model); }
-            if (!ModelState.IsValid) return View(model);
+
+            if (!model.ConfirmarBaja)
+            {
+                ModelState.AddModelError("ConfirmarBaja", "Debes confirmar que deseas dar de baja tu cuenta.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                if (origenModal)
+                {
+                    var primerError = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault();
+                    TempData["ErrorMessage"] = primerError ?? "Verifica los datos ingresados para dar de baja tu cuenta.";
+                    return RedirectToAction(nameof(Profile));
+                }
+                return View(model);
+            }
 
             var (ok, error) = await _profileService.LogicalDeleteUserAsync(user, model.MotivoBaja);
-            if (!ok) { ModelState.AddModelError(string.Empty, error ?? "Error al procesar la baja."); return View(model); }
+            if (!ok)
+            {
+                if (origenModal)
+                {
+                    TempData["ErrorMessage"] = error ?? "Error al procesar la baja.";
+                    return RedirectToAction(nameof(Profile));
+                }
+                ModelState.AddModelError(string.Empty, error ?? "Error al procesar la baja.");
+                return View(model);
+            }
 
             TempData["WarningMessage"] = "Tu cuenta ha sido dada de baja exitosamente. Puedes reactivarla en cualquier momento.";
             return RedirectToAction(nameof(Profile));
@@ -353,9 +409,9 @@ namespace tutorias.Controllers
             if (!ModelState.IsValid) return View(model);
 
             var emailLower = model.Email.Trim().ToLowerInvariant();
-            if (!emailLower.EndsWith("@alumno.ipn.mx") && !emailLower.EndsWith("@ipn.mx"))
+            if (!AccountValidationHelper.EsCorreoInstitucional(emailLower))
             {
-                ModelState.AddModelError("Email", "El correo debe pertenecer al dominio institucional (@alumno.ipn.mx o @ipn.mx).");
+                ModelState.AddModelError("Email", AccountValidationHelper.CorreoInstitucionalErrorMessage);
                 return View(model);
             }
 
@@ -379,6 +435,12 @@ namespace tutorias.Controllers
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
+
+            if (!AccountValidationHelper.EsCorreoInstitucional(model.Email))
+            {
+                ModelState.AddModelError("Email", AccountValidationHelper.CorreoInstitucionalErrorMessage);
+                return View(model);
+            }
 
             var result = await _codigos.RestablecerContrasenaAsync(model.Email, model.Code, model.Password);
             if (result.Succeeded)
