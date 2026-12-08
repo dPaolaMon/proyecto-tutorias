@@ -1,6 +1,8 @@
 @model tutorias.Models.ViewModels.ReporteDiarioViewModel
+@using tutorias.Helpers
 @{
     ViewData["Title"] = "Reporte Diario de Asistencias";
+    var fechaMaxInput = TimeHelper.TodayMexico.ToString("yyyy-MM-dd");
 }
 
 <div class="container-fluid px-0 mb-5">
@@ -50,6 +52,13 @@
         </div>
     </div>
 
+    @if (!string.IsNullOrWhiteSpace(Model.MensajeAdvertencia))
+    {
+        <div class="alert alert-warning border-0 shadow-sm small mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> @Model.MensajeAdvertencia
+        </div>
+    }
+
     <!-- Barra de Filtros y Búsqueda -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">
         <div class="card-body p-4">
@@ -58,7 +67,7 @@
                     <label class="form-label small fw-bold text-secondary text-uppercase mb-1">
                         <i class="bi bi-calendar3 me-1"></i> Fecha de Asistencia
                     </label>
-                    <input type="date" name="fecha" value="@Model.FechaInput" class="form-control" />
+                    <input type="date" name="fecha" value="@Model.FechaInput" min="2020-01-01" max="@fechaMaxInput" class="form-control" />
                 </div>
 
                 @if (Model.EsCoordinador)

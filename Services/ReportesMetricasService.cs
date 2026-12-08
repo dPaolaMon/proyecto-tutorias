@@ -27,20 +27,29 @@ namespace tutorias.Services
             ReporteMetricasFiltroViewModel filtro)
         {
             var ahoraMexico = TimeHelper.NowMexico;
+            var advertencias = new List<string>();
 
             // Rango de fechas por defecto: primer día del mes actual hasta hoy
-            var fechaInicio = filtro.FechaInicio?.Date ?? new DateTime(ahoraMexico.Year, ahoraMexico.Month, 1);
-            var fechaFin = filtro.FechaFin?.Date ?? ahoraMexico.Date;
+            var fechaInicioRaw = filtro.FechaInicio?.Date ?? new DateTime(ahoraMexico.Year, ahoraMexico.Month, 1);
+            var fechaFinRaw = filtro.FechaFin?.Date ?? ahoraMexico.Date;
+
+            var fechaInicio = TimeHelper.AcotarFechaOperativa(fechaInicioRaw);
+            var fechaFin = TimeHelper.AcotarFechaOperativa(fechaFinRaw);
+
+            if ((filtro.FechaInicio.HasValue && fechaInicioRaw != fechaInicio) ||
+                (filtro.FechaFin.HasValue && fechaFinRaw != fechaFin))
+            {
+                advertencias.Add($"Las fechas fuera del rango operativo (01/01/2020 al {TimeHelper.TodayMexico:dd/MM/yyyy}) fueron ajustadas automáticamente.");
+            }
 
             if (fechaFin < fechaInicio)
             {
                 fechaFin = fechaInicio;
+                advertencias.Add("La fecha de fin no puede ser anterior a la fecha de inicio; se ajustó el periodo.");
             }
 
-            // Convertir a UTC con base en la zona horaria de México
-            var tzMexico = TimeZoneInfo.FindSystemTimeZoneById("America/Mexico_City");
-            var inicioUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(fechaInicio, DateTimeKind.Unspecified), tzMexico);
-            var finUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(fechaFin.AddDays(1), DateTimeKind.Unspecified), tzMexico);
+            // Convertir a UTC con base en la zona horaria de México de forma portable y segura
+            var (inicioUtc, finUtc) = TimeHelper.GetRangoUtcPeriodo(fechaInicio, fechaFin);
 
             var query = _context.Asistencias
                 .Include(a => a.Alumno)
@@ -163,6 +172,7 @@ namespace tutorias.Services
                 EsCoordinador = esCoordinador,
                 PeriodoTexto = periodoTexto,
                 FechaGeneracion = ahoraMexico,
+                MensajeAdvertencia = advertencias.Count > 0 ? string.Join(" ", advertencias) : null,
                 TotalAsistenciasConfirmadas = totalAsistencias,
                 TotalAlumnosBeneficiados = alumnosBeneficiados,
                 TotalTutoresActivos = tutoresActivos,
@@ -182,7 +192,11 @@ namespace tutorias.Services
 
             // Llenar catálogos para filtros
             vm.CarrerasDisponibles = await ObtenerListaCarrerasAsync();
-            vm.MateriasDisponibles = await ObtenerListaMateriasAsync();
+            var carreraValidaParaMaterias = filtro.CarreraId.HasValue
+                && vm.CarrerasDisponibles.Any(c => c.Value == filtro.CarreraId.Value.ToString())
+                ? filtro.CarreraId
+                : null;
+            vm.MateriasDisponibles = await ObtenerListaMateriasAsync(carreraValidaParaMaterias);
             vm.TiposTutorDisponibles = ObtenerListaTiposTutor();
 
             if (esCoordinador)
@@ -208,16 +222,27 @@ namespace tutorias.Services
             return carreras;
         }
 
-        private async Task<List<SelectListItem>> ObtenerListaMateriasAsync()
+        private async Task<List<SelectListItem>> ObtenerListaMateriasAsync(int? carreraId = null)
         {
-            var materias = await _context.Materias
+            var query = _context.Materias
+                .Include(m => m.Carrera)
+                .AsQueryable();
+
+            if (carreraId.HasValue && carreraId.Value > 0)
+            {
+                query = query.Where(m => m.CarreraId == carreraId.Value);
+            }
+
+            var materias = await query
                 .OrderBy(m => m.Nombre)
+                .ThenBy(m => m.Clave)
                 .Select(m => new SelectListItem
                 {
                     Value = m.Id.ToString(),
-                    Text = $"{m.Clave} - {m.Nombre}"
+                    Text = !carreraId.HasValue && m.Carrera != null
+                        ? $"{m.Clave} - {m.Nombre} ({m.Carrera.Clave})"
+                        : $"{m.Clave} - {m.Nombre}"
                 })
-                .Take(150)
                 .ToListAsync();
 
             materias.Insert(0, new SelectListItem { Value = "", Text = "-- Todas las materias --" });

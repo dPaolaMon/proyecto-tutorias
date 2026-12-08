@@ -40,6 +40,7 @@ namespace tutorias.Models.ViewModels
         public bool EsCoordinador { get; set; }
         public string PeriodoTexto { get; set; } = string.Empty;
         public DateTime FechaGeneracion { get; set; }
+        public string? MensajeAdvertencia { get; set; }
 
         // Indicadores Globales (RF-29)
         public int TotalAsistenciasConfirmadas { get; set; }

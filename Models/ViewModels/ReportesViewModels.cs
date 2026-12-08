@@ -15,6 +15,7 @@ namespace tutorias.Models.ViewModels
         public bool EsCoordinador { get; set; }
         public string? TutorFiltroId { get; set; }
         public int? CarreraFiltroId { get; set; }
+        public string? MensajeAdvertencia { get; set; }
         public List<SelectListItem> TutoresDisponibles { get; set; } = new();
         public List<SelectListItem> CarrerasDisponibles { get; set; } = new();
     }
@@ -45,6 +46,7 @@ namespace tutorias.Models.ViewModels
         public bool EsCoordinador { get; set; }
         public string? TutorFiltroId { get; set; }
         public int? CarreraFiltroId { get; set; }
+        public string? MensajeAdvertencia { get; set; }
         public List<SelectListItem> TutoresDisponibles { get; set; } = new();
         public List<SelectListItem> CarrerasDisponibles { get; set; } = new();
     }

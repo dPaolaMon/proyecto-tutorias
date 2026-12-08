@@ -1,8 +1,10 @@
 @model tutorias.Models.ViewModels.ReporteMetricasViewModel
+@using tutorias.Helpers
 @{
     ViewData["Title"] = "Métricas Exportables";
     var fechaInicioVal = Model.Filtro.FechaInicio.HasValue ? Model.Filtro.FechaInicio.Value.ToString("yyyy-MM-dd") : "";
     var fechaFinVal = Model.Filtro.FechaFin.HasValue ? Model.Filtro.FechaFin.Value.ToString("yyyy-MM-dd") : "";
+    var fechaMaxInput = TimeHelper.TodayMexico.ToString("yyyy-MM-dd");
 }
 
 <div class="container-fluid py-4">
@@ -30,6 +32,13 @@
         </div>
     </div>
 
+    @if (!string.IsNullOrWhiteSpace(Model.MensajeAdvertencia))
+    {
+        <div class="alert alert-warning border-0 shadow-sm small mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> @Model.MensajeAdvertencia
+        </div>
+    }
+
     <!-- Barra de Filtros -->
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-white py-3 border-bottom">
@@ -38,14 +47,14 @@
             </h5>
         </div>
         <div class="card-body">
-            <form method="get" asp-action="Metricas" class="row g-3">
+            <form method="get" asp-action="Metricas" class="row g-3" id="formMetricasFiltros">
                 <div class="col-12 col-md-3">
                     <label class="form-label small fw-semibold text-muted">Fecha Inicio</label>
-                    <input type="date" name="FechaInicio" class="form-control" value="@fechaInicioVal" />
+                    <input type="date" id="fechaInicioInput" name="FechaInicio" class="form-control" min="2020-01-01" max="@fechaMaxInput" value="@fechaInicioVal" />
                 </div>
                 <div class="col-12 col-md-3">
                     <label class="form-label small fw-semibold text-muted">Fecha Fin</label>
-                    <input type="date" name="FechaFin" class="form-control" value="@fechaFinVal" />
+                    <input type="date" id="fechaFinInput" name="FechaFin" class="form-control" min="2020-01-01" max="@fechaMaxInput" value="@fechaFinVal" />
                 </div>
                 <div class="col-12 col-md-3">
                     <label class="form-label small fw-semibold text-muted">Programa Académico</label>
@@ -360,3 +369,27 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const inicio = document.getElementById('fechaInicioInput');
+            const fin = document.getElementById('fechaFinInput');
+            if (!inicio || !fin) return;
+
+            const sincronizarLimites = () => {
+                if (inicio.value) {
+                    fin.min = inicio.value;
+                    if (fin.value && fin.value < inicio.value) {
+                        fin.value = inicio.value;
+                    }
+                } else {
+                    fin.min = '2020-01-01';
+                }
+            };
+
+            inicio.addEventListener('change', sincronizarLimites);
+            sincronizarLimites();
+        })();
+    </script>
+}

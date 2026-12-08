@@ -83,6 +83,8 @@ namespace tutorias.Helpers
             return ResultadoSimulacionHora.Activa;
         }
 
+        public static readonly DateTime FechaMinimaOperativa = new(2020, 1, 1);
+
         public static DateTime UtcNow => DateTime.UtcNow + (_desfaseSimulacion ?? TimeSpan.Zero);
 
         public static DateTime NowMexico => ConvertToMexico(UtcNow);
@@ -90,6 +92,15 @@ namespace tutorias.Helpers
         public static DateTime TodayMexico => NowMexico.Date;
 
         public static bool EstaSimulandoHora => _desfaseSimulacion.HasValue;
+
+        public static DateTime AcotarFechaOperativa(DateTime fecha)
+        {
+            var fechaSoloDia = fecha.Date;
+            var hoy = TodayMexico;
+            if (fechaSoloDia < FechaMinimaOperativa) return FechaMinimaOperativa;
+            if (fechaSoloDia > hoy) return hoy;
+            return fechaSoloDia;
+        }
 
         public static DateTime ConvertToMexico(DateTime utcDateTime)
         {
@@ -101,9 +112,22 @@ namespace tutorias.Helpers
         }
 
         public static (DateTime InicioUtc, DateTime FinUtc) GetRangoUtcDia(DateTime fechaLocalMexico)
+            => GetRangoUtcPeriodo(fechaLocalMexico, fechaLocalMexico);
+
+        public static (DateTime InicioUtc, DateTime FinUtc) GetRangoUtcPeriodo(DateTime fechaInicioLocal, DateTime fechaFinLocal)
         {
-            var inicioLocal = fechaLocalMexico.Date;
-            var finLocal = inicioLocal.AddDays(1);
+            var minSeguro = DateTime.MinValue.Date.AddDays(1);
+            var maxSeguro = DateTime.MaxValue.Date.AddDays(-1);
+
+            var inicioLocal = fechaInicioLocal.Date;
+            if (inicioLocal < minSeguro) inicioLocal = minSeguro;
+            if (inicioLocal > maxSeguro) inicioLocal = maxSeguro;
+
+            var finBase = fechaFinLocal.Date;
+            if (finBase < inicioLocal) finBase = inicioLocal;
+            if (finBase > maxSeguro) finBase = maxSeguro;
+
+            var finLocal = finBase.AddDays(1);
 
             var inicioUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(inicioLocal, DateTimeKind.Unspecified), MexicoCityTimeZone);
             var finUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(finLocal, DateTimeKind.Unspecified), MexicoCityTimeZone);

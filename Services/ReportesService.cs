@@ -28,7 +28,13 @@ namespace tutorias.Services
             string? tutorFiltroId,
             int? carreraFiltroId)
         {
-            var fechaReal = fecha?.Date ?? TimeHelper.TodayMexico;
+            var fechaSolicitada = fecha?.Date;
+            var fechaReal = fechaSolicitada.HasValue
+                ? TimeHelper.AcotarFechaOperativa(fechaSolicitada.Value)
+                : TimeHelper.TodayMexico;
+            string? advertencia = fechaSolicitada.HasValue && fechaSolicitada.Value != fechaReal
+                ? $"La fecha solicitada está fuera del rango operativo permitido (01/01/2020 al {TimeHelper.TodayMexico:dd/MM/yyyy}); se ajustó a {fechaReal:dd/MM/yyyy}."
+                : null;
             var (inicioUtc, finUtc) = TimeHelper.GetRangoUtcDia(fechaReal);
 
             var query = _context.Asistencias
@@ -91,7 +97,8 @@ namespace tutorias.Services
                 Items = items,
                 EsCoordinador = esCoordinador,
                 TutorFiltroId = tutorFiltroId,
-                CarreraFiltroId = carreraFiltroId
+                CarreraFiltroId = carreraFiltroId,
+                MensajeAdvertencia = advertencia
             };
 
             if (esCoordinador)
