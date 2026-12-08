@@ -66,7 +66,7 @@
                                 <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
                             </svg>
                         </span>
-                        <input type="text" name="busqueda" value="@Model.Busqueda" class="form-control border-start-0" placeholder="Buscar por nombre, correo o boleta..." />
+                        <input type="text" name="busqueda" value="@Model.Busqueda" maxlength="120" class="form-control border-start-0" placeholder="Buscar por nombre, correo o boleta..." />
                     </div>
                 </div>
                 <div class="col-12 col-sm-6 col-md-3">
@@ -264,11 +264,18 @@
                     <nav aria-label="Navegación de solicitudes">
                         <ul class="pagination pagination-sm mb-0">
                             <li class="page-item @(!Model.TienePaginaAnterior ? "disabled" : "")">
-                                <a class="page-link" asp-action="SolicitudesTutores"
-                                   asp-route-pagina="@(Model.PaginaActual - 1)"
-                                   asp-route-busqueda="@Model.Busqueda"
-                                   asp-route-rolFiltro="@Model.RolFiltro"
-                                   asp-route-estadoFiltro="@Model.EstadoFiltro">Anterior</a>
+                                @if (Model.TienePaginaAnterior)
+                                {
+                                    <a class="page-link" asp-action="SolicitudesTutores"
+                                       asp-route-pagina="@Math.Max(1, Model.PaginaActual - 1)"
+                                       asp-route-busqueda="@Model.Busqueda"
+                                       asp-route-rolFiltro="@Model.RolFiltro"
+                                       asp-route-estadoFiltro="@Model.EstadoFiltro">Anterior</a>
+                                }
+                                else
+                                {
+                                    <span class="page-link" aria-disabled="true" tabindex="-1">Anterior</span>
+                                }
                             </li>
                             @for (int p = 1; p <= Model.TotalPaginas; p++)
                             {
@@ -282,11 +289,18 @@
                                 </li>
                             }
                             <li class="page-item @(!Model.TienePaginaSiguiente ? "disabled" : "")">
-                                <a class="page-link" asp-action="SolicitudesTutores"
-                                   asp-route-pagina="@(Model.PaginaActual + 1)"
-                                   asp-route-busqueda="@Model.Busqueda"
-                                   asp-route-rolFiltro="@Model.RolFiltro"
-                                   asp-route-estadoFiltro="@Model.EstadoFiltro">Siguiente</a>
+                                @if (Model.TienePaginaSiguiente)
+                                {
+                                    <a class="page-link" asp-action="SolicitudesTutores"
+                                       asp-route-pagina="@Math.Min(Model.TotalPaginas, Model.PaginaActual + 1)"
+                                       asp-route-busqueda="@Model.Busqueda"
+                                       asp-route-rolFiltro="@Model.RolFiltro"
+                                       asp-route-estadoFiltro="@Model.EstadoFiltro">Siguiente</a>
+                                }
+                                else
+                                {
+                                    <span class="page-link" aria-disabled="true" tabindex="-1">Siguiente</span>
+                                }
                             </li>
                         </ul>
                     </nav>

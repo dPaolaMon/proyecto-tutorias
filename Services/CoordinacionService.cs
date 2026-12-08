@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using tutorias.Data;
+using tutorias.Helpers;
 using tutorias.Models;
 using tutorias.Models.ViewModels;
 
@@ -8,6 +9,8 @@ namespace tutorias.Services
 {
     public class CoordinacionService : ICoordinacionService
     {
+        private const int MaxBusquedaLength = 120;
+        private const string CollationCiAi = "Latin1_General_CI_AI";
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
 
@@ -33,15 +36,25 @@ namespace tutorias.Services
                 .Include(u => u.PerfilTutor)
                 .AsQueryable();
 
+            string? busquedaNormalizada = null;
             if (!string.IsNullOrWhiteSpace(busqueda))
             {
-                var term = busqueda.Trim().ToLower();
-                query = query.Where(u =>
-                    u.Nombre.ToLower().Contains(term) ||
-                    u.ApellidoPaterno.ToLower().Contains(term) ||
-                    u.ApellidoMaterno.ToLower().Contains(term) ||
-                    (u.Email != null && u.Email.ToLower().Contains(term)) ||
-                    u.Boleta.ToLower().Contains(term));
+                var limpia = AccountValidationHelper.NormalizarEspacios(busqueda);
+                if (limpia.Length > MaxBusquedaLength)
+                {
+                    limpia = limpia.Substring(0, MaxBusquedaLength).TrimEnd();
+                }
+                busquedaNormalizada = limpia;
+
+                var tokens = limpia.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray();
+                foreach (var token in tokens)
+                {
+                    var pattern = $"%{token}%";
+                    query = query.Where(u =>
+                        EF.Functions.Like(EF.Functions.Collate(u.Nombre + " " + u.ApellidoPaterno + " " + u.ApellidoMaterno, CollationCiAi), pattern) ||
+                        (u.Email != null && EF.Functions.Like(EF.Functions.Collate(u.Email, CollationCiAi), pattern)) ||
+                        EF.Functions.Like(EF.Functions.Collate(u.Boleta, CollationCiAi), pattern));
+                }
             }
 
             var usuariosDb = await query
@@ -90,6 +103,9 @@ namespace tutorias.Services
             }
 
             var totalFiltrados = userItems.Count;
+            var totalPaginas = Math.Max(1, (int)Math.Ceiling((double)totalFiltrados / tamanoPagina));
+            pagina = Math.Clamp(pagina, 1, totalPaginas);
+
             var itemsPaginados = userItems
                 .Skip((pagina - 1) * tamanoPagina)
                 .Take(tamanoPagina)
@@ -97,7 +113,7 @@ namespace tutorias.Services
 
             return new GestionUsuariosViewModel
             {
-                Busqueda = busqueda,
+                Busqueda = busquedaNormalizada,
                 RolFiltro = rolFiltro,
                 TotalCoordinadores = totalCoordinadores,
                 TotalUsuarios = totalUsuarios,
@@ -206,18 +222,30 @@ namespace tutorias.Services
                 }
             }
 
+            string? busquedaNormalizada = null;
             if (!string.IsNullOrWhiteSpace(busqueda))
             {
-                var term = busqueda.Trim().ToLower();
-                query = query.Where(s => s.User != null && (
-                    s.User.Nombre.ToLower().Contains(term) ||
-                    s.User.ApellidoPaterno.ToLower().Contains(term) ||
-                    s.User.ApellidoMaterno.ToLower().Contains(term) ||
-                    (s.User.Email != null && s.User.Email.ToLower().Contains(term)) ||
-                    s.User.Boleta.ToLower().Contains(term)));
+                var limpia = AccountValidationHelper.NormalizarEspacios(busqueda);
+                if (limpia.Length > MaxBusquedaLength)
+                {
+                    limpia = limpia.Substring(0, MaxBusquedaLength).TrimEnd();
+                }
+                busquedaNormalizada = limpia;
+
+                var tokens = limpia.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray();
+                foreach (var token in tokens)
+                {
+                    var pattern = $"%{token}%";
+                    query = query.Where(s => s.User != null && (
+                        EF.Functions.Like(EF.Functions.Collate(s.User.Nombre + " " + s.User.ApellidoPaterno + " " + s.User.ApellidoMaterno, CollationCiAi), pattern) ||
+                        (s.User.Email != null && EF.Functions.Like(EF.Functions.Collate(s.User.Email, CollationCiAi), pattern)) ||
+                        EF.Functions.Like(EF.Functions.Collate(s.User.Boleta, CollationCiAi), pattern)));
+                }
             }
 
             var totalRegistros = await query.CountAsync();
+            var totalPaginas = Math.Max(1, (int)Math.Ceiling((double)totalRegistros / tamanoPagina));
+            pagina = Math.Clamp(pagina, 1, totalPaginas);
 
             var solicitudesDb = await query
                 .OrderByDescending(s => s.FechaSolicitud)
@@ -256,7 +284,7 @@ namespace tutorias.Services
 
             return new BandejaSolicitudesViewModel
             {
-                Busqueda = busqueda,
+                Busqueda = busquedaNormalizada,
                 RolFiltro = rolFiltro,
                 EstadoFiltro = estadoFiltro,
                 TotalPendientes = totalPendientes,
@@ -289,6 +317,11 @@ namespace tutorias.Services
             if (user == null)
             {
                 return (false, "El usuario asociado a la solicitud no existe.");
+            }
+
+            if (!user.Activo)
+            {
+                return (false, "No se puede aprobar la solicitud de un usuario que se encuentra dado de baja.");
             }
 
             if (!await _userManager.IsInRoleAsync(user, "Tutor"))
@@ -361,6 +394,10 @@ namespace tutorias.Services
             }
 
             var eraTutor = await _userManager.IsInRoleAsync(user, "Tutor") || user.TipoTutor != TipoTutor.Ninguno;
+            if (!eraTutor)
+            {
+                return (false, "El usuario seleccionado no cuenta actualmente con el estatus de Tutor activo.");
+            }
 
             if (await _userManager.IsInRoleAsync(user, "Tutor"))
             {
