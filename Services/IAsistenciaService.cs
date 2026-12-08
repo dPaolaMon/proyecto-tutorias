@@ -6,7 +6,7 @@ namespace tutorias.Services
 {
     public interface IAsistenciaService
     {
-        Task<List<BuscarAlumnoResultViewModel>> BuscarAlumnosAsync(string termino);
+        Task<List<BuscarAlumnoResultViewModel>> BuscarAlumnosAsync(string termino, string? tutorIdActual = null);
         Task<PanelTutorAsistenciaViewModel> GetPanelTutorAsync(string tutorId);
         Task<(bool Success, string? ErrorMessage)> RegistrarAsistenciaAutomaticaAsync(string tutorId, string alumnoId, int? materiaId);
         Task<MisAsistenciasViewModel> GetMisAsistenciasAsync(string alumnoId);

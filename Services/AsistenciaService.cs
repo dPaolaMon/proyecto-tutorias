@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using tutorias.Data;
 using tutorias.Helpers;
@@ -24,14 +25,22 @@ namespace tutorias.Services
             _qrCodeService = qrCodeService;
         }
 
-        public async Task<List<BuscarAlumnoResultViewModel>> BuscarAlumnosAsync(string termino)
+        private const string CollationCiAi = "Latin1_General_CI_AI";
+        private const int MaxBusquedaAlumnoLength = 100;
+
+        public async Task<List<BuscarAlumnoResultViewModel>> BuscarAlumnosAsync(string termino, string? tutorIdActual = null)
         {
             if (string.IsNullOrWhiteSpace(termino))
             {
                 return new List<BuscarAlumnoResultViewModel>();
             }
 
-            var t = termino.Trim();
+            var t = AccountValidationHelper.NormalizarEspacios(termino);
+            if (t.Length > MaxBusquedaAlumnoLength)
+            {
+                t = t.Substring(0, MaxBusquedaAlumnoLength).TrimEnd();
+            }
+
             var esNumerico = t.All(char.IsDigit);
 
             // Si se busca por boleta (solo dígitos), exigir coincidencia exacta de 10 dígitos
@@ -40,11 +49,34 @@ namespace tutorias.Services
                 return new List<BuscarAlumnoResultViewModel>();
             }
 
-            var tLower = t.ToLower();
+            var alumnoRoleId = await _context.Roles
+                .Where(r => r.Name == "Alumno")
+                .Select(r => r.Id)
+                .FirstOrDefaultAsync();
+
+            var rolesExcluidosIds = await _context.Roles
+                .Where(r => r.Name == "Coordinador" || r.Name == "Docente")
+                .Select(r => r.Id)
+                .ToListAsync();
 
             var query = _context.Users
                 .Include(u => u.Carrera)
                 .Where(u => u.Activo);
+
+            if (!string.IsNullOrWhiteSpace(tutorIdActual))
+            {
+                query = query.Where(u => u.Id != tutorIdActual);
+            }
+
+            if (!string.IsNullOrEmpty(alumnoRoleId))
+            {
+                query = query.Where(u => _context.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == alumnoRoleId));
+            }
+
+            if (rolesExcluidosIds.Count > 0)
+            {
+                query = query.Where(u => !_context.UserRoles.Any(ur => ur.UserId == u.Id && rolesExcluidosIds.Contains(ur.RoleId)));
+            }
 
             if (esNumerico)
             {
@@ -52,11 +84,14 @@ namespace tutorias.Services
             }
             else
             {
-                query = query.Where(u =>
-                    u.Nombre.ToLower().Contains(tLower) ||
-                    u.ApellidoPaterno.ToLower().Contains(tLower) ||
-                    u.ApellidoMaterno.ToLower().Contains(tLower) ||
-                    (u.Email != null && u.Email.ToLower().Contains(tLower)));
+                var tokens = t.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray();
+                foreach (var token in tokens)
+                {
+                    var pattern = $"%{token}%";
+                    query = query.Where(u =>
+                        EF.Functions.Like(EF.Functions.Collate(u.Nombre + " " + u.ApellidoPaterno + " " + u.ApellidoMaterno, CollationCiAi), pattern) ||
+                        (u.Email != null && EF.Functions.Like(EF.Functions.Collate(u.Email, CollationCiAi), pattern)));
+                }
             }
 
             var alumnos = await query
@@ -75,6 +110,20 @@ namespace tutorias.Services
                 .ToListAsync();
 
             return alumnos;
+        }
+
+        private async Task<bool> EsUsuarioAlumnoElegibleAsync(string userId)
+        {
+            var rolesUsuario = await (
+                from ur in _context.UserRoles
+                join r in _context.Roles on ur.RoleId equals r.Id
+                where ur.UserId == userId && r.Name != null
+                select r.Name
+            ).ToListAsync();
+
+            return rolesUsuario.Contains("Alumno")
+                && !rolesUsuario.Contains("Coordinador")
+                && !rolesUsuario.Contains("Docente");
         }
 
         public async Task<PanelTutorAsistenciaViewModel> GetPanelTutorAsync(string tutorId)
@@ -239,6 +288,11 @@ namespace tutorias.Services
                 return (false, "El alumno seleccionado no se encuentra activo o no existe.");
             }
 
+            if (!await EsUsuarioAlumnoElegibleAsync(alumnoId))
+            {
+                return (false, "Solo los alumnos inscritos pueden registrar asistencia como tutorados.");
+            }
+
             var yaRegistrado = await _context.Asistencias
                 .AnyAsync(a => a.SesionId == sesion.Id && a.AlumnoId == alumnoId);
 
@@ -355,14 +409,52 @@ namespace tutorias.Services
             return await ConstruirDetalleQrAsync(sesion, nuevoToken, baseUrl);
         }
 
+        private static string ExtraerTokenQrLimpio(string? rawToken)
+        {
+            if (string.IsNullOrWhiteSpace(rawToken))
+            {
+                return string.Empty;
+            }
+
+            var limpio = rawToken.Trim();
+            if (Uri.TryCreate(limpio, UriKind.Absolute, out var uri) && !string.IsNullOrEmpty(uri.Query))
+            {
+                var query = QueryHelpers.ParseQuery(uri.Query);
+                if (query.TryGetValue("token", out var valores))
+                {
+                    var extraido = valores.FirstOrDefault()?.Trim();
+                    if (!string.IsNullOrEmpty(extraido))
+                    {
+                        return extraido;
+                    }
+                }
+            }
+
+            var idxQuery = limpio.IndexOf('?');
+            if (idxQuery >= 0 && idxQuery < limpio.Length - 1)
+            {
+                var query = QueryHelpers.ParseQuery(limpio.Substring(idxQuery));
+                if (query.TryGetValue("token", out var valores))
+                {
+                    var extraido = valores.FirstOrDefault()?.Trim();
+                    if (!string.IsNullOrEmpty(extraido))
+                    {
+                        return extraido;
+                    }
+                }
+            }
+
+            return limpio;
+        }
+
         public async Task<(bool Success, AsistenciaQrResultadoViewModel? Resultado, string? ErrorMessage)> RegistrarAsistenciaPorQrAsync(string alumnoId, string token)
         {
-            if (string.IsNullOrWhiteSpace(token))
+            var tokenLimpio = ExtraerTokenQrLimpio(token);
+            if (string.IsNullOrWhiteSpace(tokenLimpio) || tokenLimpio.Length > 128)
             {
                 return (false, null, "El token de asistencia QR proporcionado no es válido.");
             }
 
-            var tokenLimpio = token.Trim();
             var qrToken = await _context.SesionesQrTokens
                 .Include(t => t.Sesion)
                     .ThenInclude(s => s!.Materia)
@@ -399,6 +491,11 @@ namespace tutorias.Services
             if (alumno == null)
             {
                 return (false, null, "El alumno no se encuentra activo en el sistema o no existe.");
+            }
+
+            if (!await EsUsuarioAlumnoElegibleAsync(alumnoId))
+            {
+                return (false, null, "Solo los alumnos inscritos pueden registrar asistencia como tutorados.");
             }
 
             // Validar que el alumno no se haya registrado ya en esta sesión
@@ -580,6 +677,11 @@ namespace tutorias.Services
                 return (false, "Únicamente es posible calificar asistencias que hayan sido confirmadas.");
             }
 
+            if (asistencia.CalificacionEncuesta.HasValue)
+            {
+                return (false, "Esta asistencia ya fue evaluada previamente y no puede modificarse.");
+            }
+
             // Avisar solo cuando pasa a ser baja, para no repetir el aviso si se vuelve a calificar
             var pasaABaja = calificacion <= 2 && !(asistencia.CalificacionEncuesta <= 2);
 
@@ -756,6 +858,7 @@ namespace tutorias.Services
             var vm = new SesionQrDetalleViewModel
             {
                 SesionId = sesion.Id,
+                MateriaId = sesion.MateriaId,
                 Titulo = sesion.Titulo,
                 MateriaNombre = sesion.Materia?.Nombre ?? "Tutoría",
                 TutorNombre = sesion.Tutor?.NombreCompleto ?? "Tutor",

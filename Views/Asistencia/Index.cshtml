@@ -98,7 +98,7 @@
                             <span class="input-group-text bg-white border-end-0 text-muted">
                                 <i class="bi bi-search"></i>
                             </span>
-                            <input type="text" id="inputBuscarAlumno" class="form-control border-start-0"
+                            <input type="text" id="inputBuscarAlumno" class="form-control border-start-0" maxlength="100"
                                    placeholder="Ingresa boleta exacta (10 dígitos) o nombre del alumno..." autocomplete="off">
                             <button class="btn btn-ipn-guinda px-4" type="button" id="btnBuscarAlumno">
                                 Buscar
@@ -402,11 +402,36 @@
 
             let debounceTimer = null;
 
-            function ejecutarBusqueda() {
+            const mensajeSinResultados = 'Alumno no encontrado. Si buscas por boleta, asegúrate de ingresar los 10 dígitos exactos.';
+
+            function mostrarMensajeBusqueda(texto, esError = false) {
+                emptyMsg.textContent = texto;
+                emptyMsg.classList.toggle('text-danger', esError);
+                emptyMsg.classList.toggle('text-muted', !esError);
+                emptyMsg.classList.remove('d-none');
+            }
+
+            function ejecutarBusqueda(esAccionExplicita = false) {
                 const query = inputBuscar.value.trim();
+                if (query.length === 0) {
+                    container.classList.add('d-none');
+                    if (esAccionExplicita) {
+                        mostrarMensajeBusqueda('Ingresa al menos 2 caracteres o una boleta exacta de 10 dígitos.');
+                    } else {
+                        emptyMsg.classList.add('d-none');
+                    }
+                    return;
+                }
+
                 if (query.length < 2) {
                     container.classList.add('d-none');
-                    emptyMsg.classList.add('d-none');
+                    mostrarMensajeBusqueda('Ingresa al menos 2 caracteres o una boleta exacta de 10 dígitos.');
+                    return;
+                }
+
+                if (/^\d+$/.test(query) && query.length !== 10) {
+                    container.classList.add('d-none');
+                    mostrarMensajeBusqueda('Para buscar por boleta, ingresa exactamente los 10 dígitos.');
                     return;
                 }
 
@@ -424,7 +449,7 @@
                         tableBody.innerHTML = '';
 
                         if (!data || data.length === 0) {
-                            emptyMsg.classList.remove('d-none');
+                            mostrarMensajeBusqueda(mensajeSinResultados);
                             return;
                         }
 
@@ -473,21 +498,24 @@
                     })
                     .catch(err => {
                         spinner.classList.add('d-none');
+                        mostrarMensajeBusqueda('No fue posible realizar la búsqueda en este momento. Intenta nuevamente.', true);
                         console.error('Error buscando alumnos:', err);
                     });
             }
 
-            btnBuscar.addEventListener('click', ejecutarBusqueda);
+            btnBuscar.addEventListener('click', function () {
+                ejecutarBusqueda(true);
+            });
 
             inputBuscar.addEventListener('input', function () {
                 clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(ejecutarBusqueda, 350);
+                debounceTimer = setTimeout(function () { ejecutarBusqueda(false); }, 350);
             });
 
             inputBuscar.addEventListener('keypress', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    ejecutarBusqueda();
+                    ejecutarBusqueda(true);
                 }
             });
 

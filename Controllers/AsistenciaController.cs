@@ -24,7 +24,7 @@ namespace tutorias.Controllers
         [Authorize(Roles = "Tutor")]
         [HttpGet]
         public async Task<IActionResult> BuscarAlumnos(string? q) =>
-            Json(string.IsNullOrWhiteSpace(q) ? new System.Collections.Generic.List<BuscarAlumnoResultViewModel>() : await _asistenciaService.BuscarAlumnosAsync(q));
+            Json(string.IsNullOrWhiteSpace(q) ? new System.Collections.Generic.List<BuscarAlumnoResultViewModel>() : await _asistenciaService.BuscarAlumnosAsync(q, GetCurrentUserId()));
 
         [Authorize(Roles = "Tutor")]
         [HttpPost]
@@ -70,6 +70,7 @@ namespace tutorias.Controllers
                 success = true,
                 token = detalle.Token,
                 qrBase64 = detalle.QrBase64,
+                urlValidacion = detalle.UrlValidacion,
                 segundosRestantes = detalle.SegundosRestantes,
                 totalAsistencias = detalle.Asistencias.Count,
                 asistencias = detalle.Asistencias
@@ -89,10 +90,11 @@ namespace tutorias.Controllers
             return RedirectToAction(nameof(GenerarQr), new { materiaId });
         }
 
+        [Authorize(Roles = "Alumno")]
         [HttpGet]
         public async Task<IActionResult> ValidarQr(string? token)
         {
-            if (string.IsNullOrWhiteSpace(token))
+            if (string.IsNullOrWhiteSpace(token) || token.Length > 512)
             {
                 TempData["ErrorMessage"] = "El código QR o enlace proporcionado no es válido.";
                 return RedirectToAction(nameof(MisAsistencias));
@@ -108,12 +110,15 @@ namespace tutorias.Controllers
             return View("RegistroQrExitoso", resultado);
         }
 
+        [Authorize(Roles = "Alumno")]
         [HttpGet]
         public IActionResult Escanear() => View();
 
+        [Authorize(Roles = "Alumno")]
         [HttpGet]
         public async Task<IActionResult> MisAsistencias() => View(await _asistenciaService.GetMisAsistenciasAsync(GetCurrentUserId()));
 
+        [Authorize(Roles = "Alumno")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Confirmar(int asistenciaId)
@@ -127,6 +132,7 @@ namespace tutorias.Controllers
             return RedirectToAction(nameof(MisAsistencias));
         }
 
+        [Authorize(Roles = "Alumno")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Rechazar(int asistenciaId)
@@ -140,6 +146,7 @@ namespace tutorias.Controllers
             return RedirectToAction(nameof(MisAsistencias));
         }
 
+        [Authorize(Roles = "Alumno")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Calificar(int asistenciaId, int calificacion)

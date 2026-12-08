@@ -116,6 +116,7 @@ namespace tutorias.Models.ViewModels
     public class SesionQrDetalleViewModel
     {
         public int SesionId { get; set; }
+        public int MateriaId { get; set; }
         public string Titulo { get; set; } = string.Empty;
         public string MateriaNombre { get; set; } = string.Empty;
         public string TutorNombre { get; set; } = string.Empty;

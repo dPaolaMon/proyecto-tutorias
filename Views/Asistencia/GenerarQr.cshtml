@@ -64,8 +64,9 @@
                     <div class="d-flex flex-wrap gap-2 justify-content-center mt-2">
                         <form asp-action="RegenerarQr" method="post">
                             @Html.AntiForgeryToken()
+                            <input type="hidden" name="materiaId" value="@Model.MateriaId" />
                             <button type="submit" class="btn btn-outline-secondary btn-sm fw-semibold">
-                                Renovar Codigo Ahora
+                                Renovar Código Ahora
                             </button>
                         </form>
                         <button type="button" class="btn btn-outline-dark btn-sm fw-semibold" id="btnCopiarEnlace" data-url="@Model.UrlValidacion">
@@ -101,20 +102,30 @@
                             <div class="list-group list-group-flush" id="listaAsistencias">
                                 @foreach (var a in Model.Asistencias)
                                 {
+                                    var esQr = a.Metodo == tutorias.Models.MetodoAsistencia.CodigoQR;
                                     <div class="list-group-item p-3">
                                         <div class="d-flex justify-content-between align-items-start mb-1">
                                             <h6 class="fw-bold text-dark mb-0 fs-6">@a.AlumnoNombre</h6>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle small">
-                                                Confirmada
-                                            </span>
+                                            @if (a.Confirmada)
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle small">
+                                                    Confirmada
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle small">
+                                                    Por Confirmar
+                                                </span>
+                                            }
                                         </div>
                                         <div class="small text-muted mb-1">
                                             <span>Boleta: <strong>@a.AlumnoBoleta</strong></span> &bull;
                                             <span>@a.AlumnoCarrera</span>
                                         </div>
                                         <div class="small text-muted d-flex justify-content-between">
-                                            <span>Metodo: Codigo QR</span>
-                                            <span class="text-success fw-semibold">Hora: @a.HoraRegistroTexto hrs</span>
+                                            <span>Método: @(esQr ? "Código QR" : "Pase de lista manual")</span>
+                                            <span class="@(a.Confirmada ? "text-success" : "text-warning-emphasis") fw-semibold">Hora: @a.HoraRegistroTexto hrs</span>
                                         </div>
                                     </div>
                                 }
@@ -177,13 +188,17 @@
 
             // Sondeo periódico cada 5 segundos para actualizar lista de asistentes y vigencia
             function sincronizarEstadoQr() {
-                fetch('/Asistencia/ObtenerEstadoQr')
+                fetch('/Asistencia/ObtenerEstadoQr?materiaId=@Model.MateriaId')
                     .then(r => r.json())
                     .then(data => {
                         if (!data || !data.success) return;
 
                         if (data.qrBase64 && qrImage) {
                             qrImage.src = `data:image/png;base64,${data.qrBase64}`;
+                        }
+
+                        if (data.urlValidacion && btnCopiar) {
+                            btnCopiar.setAttribute('data-url', data.urlValidacion);
                         }
 
                         if (typeof data.segundosRestantes === 'number') {
@@ -197,12 +212,20 @@
                         if (data.asistencias && data.asistencias.length > 0) {
                             let html = '<div class="list-group list-group-flush">';
                             data.asistencias.forEach(a => {
+                                const confirmada = Boolean(a.confirmada);
+                                const esQr = a.metodo === 1;
+                                const badgeClass = confirmada
+                                    ? 'bg-success-subtle text-success border border-success-subtle'
+                                    : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+                                const badgeText = confirmada ? 'Confirmada' : 'Por Confirmar';
+                                const metodoText = esQr ? 'Código QR' : 'Pase de lista manual';
+                                const horaClass = confirmada ? 'text-success' : 'text-warning-emphasis';
                                 html += `
                                     <div class="list-group-item p-3">
                                         <div class="d-flex justify-content-between align-items-start mb-1">
                                             <h6 class="fw-bold text-dark mb-0 fs-6">${escapeHtml(a.alumnoNombre)}</h6>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle small">
-                                                Confirmada
+                                            <span class="badge ${badgeClass} small">
+                                                ${badgeText}
                                             </span>
                                         </div>
                                         <div class="small text-muted mb-1">
@@ -210,8 +233,8 @@
                                             <span>${escapeHtml(a.alumnoCarrera)}</span>
                                         </div>
                                         <div class="small text-muted d-flex justify-content-between">
-                                            <span>Metodo: Codigo QR</span>
-                                            <span class="text-success fw-semibold">Hora: ${escapeHtml(a.horaRegistroTexto)} hrs</span>
+                                            <span>Método: ${metodoText}</span>
+                                            <span class="${horaClass} fw-semibold">Hora: ${escapeHtml(a.horaRegistroTexto)} hrs</span>
                                         </div>
                                     </div>
                                 `;
