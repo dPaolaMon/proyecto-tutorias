@@ -12,16 +12,16 @@
         <div class="py-4 px-4 text-white bg-ipn-guinda d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
                 <span class="badge bg-white text-ipn-guinda fw-bold mb-2">Seguimiento Institucional</span>
-                <h1 class="h3 fw-bold mb-1">Reportes de Asistencia a Tutorias</h1>
+                <h1 class="h3 fw-bold mb-1">Reportes de Asistencia a Tutorías</h1>
                 <p class="mb-0 text-white-50 small">
-                    Consulta diaria y mensual de alumnos atendidos en sesiones de tutoria presencial.
+                    Consulta diaria y mensual de alumnos atendidos en sesiones de tutoría presencial.
                 </p>
             </div>
             <div class="d-flex gap-2">
                 @if (Model.EsCoordinador)
                 {
                     <a asp-controller="Coordinacion" asp-action="Index" class="btn btn-outline-light btn-sm fw-semibold">
-                        <i class="bi bi-shield-check me-1"></i> Panel Coordinacion
+                        <i class="bi bi-shield-check me-1"></i> Panel Coordinación
                     </a>
                 }
                 else
@@ -44,7 +44,10 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-secondary fw-semibold" asp-action="Mensual">
+                    <a class="nav-link text-secondary fw-semibold"
+                       asp-action="Mensual"
+                       asp-route-tutorId="@Model.TutorFiltroId"
+                       asp-route-carreraId="@Model.CarreraFiltroId">
                         <i class="bi bi-calendar-month me-1"></i> Reporte Mensual
                     </a>
                 </li>
@@ -109,7 +112,7 @@
                     <i class="bi bi-calendar-check text-ipn-guinda me-1"></i> Asistencias Registradas: @Model.FechaTexto
                 </h5>
                 <span class="text-muted small">
-                    Mostrando alumnos con asistencia confirmada durante este dia.
+                    Mostrando alumnos con asistencia confirmada durante este día.
                 </span>
             </div>
             <div>
@@ -137,10 +140,10 @@
                                 <th class="ps-3 py-3">Fecha y Hora</th>
                                 <th>Nombre Completo del Alumno</th>
                                 <th>Boleta</th>
-                                <th>Programa Academico</th>
+                                <th>Programa Académico</th>
                                 <th>Materia Impartida</th>
                                 <th>Tutor Responsable</th>
-                                <th class="text-center pe-3">Metodo</th>
+                                <th class="text-center pe-3">Método</th>
                             </tr>
                         </thead>
                         <tbody class="small">
@@ -166,7 +169,7 @@
                                         <span class="text-dark">@item.TutorNombre</span>
                                     </td>
                                     <td class="text-center pe-3">
-                                        @if (item.MetodoTexto == "Codigo QR")
+                                        @if (item.MetodoTexto == "Código QR")
                                         {
                                             <span class="badge bg-success-subtle text-success border border-success-subtle">
                                                 <i class="bi bi-qr-code me-1"></i> QR
@@ -189,10 +192,10 @@
 
         <div class="card-footer bg-light border-top p-3 text-muted small d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
             <div>
-                Listado oficial de atencion a tutorados presenciales.
+                Listado oficial de atención a tutorados presenciales.
             </div>
             <div>
-                Hora del Centro de Mexico (CDMX)
+                Hora del Centro de México (CDMX)
             </div>
         </div>
     </div>

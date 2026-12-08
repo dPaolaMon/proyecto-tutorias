@@ -48,17 +48,7 @@ namespace tutorias.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             var esCoordinador = User.IsInRole("Coordinador");
 
-            if (!string.IsNullOrWhiteSpace(mesInput))
-            {
-                var partes = mesInput.Split('-');
-                if (partes.Length == 2 && int.TryParse(partes[0], out var a) && int.TryParse(partes[1], out var m))
-                {
-                    anio = a;
-                    mes = m;
-                }
-            }
-
-            var vm = await _reportesService.ObtenerReporteMensualAsync(userId, esCoordinador, anio, mes, tutorId, carreraId);
+            var vm = await _reportesService.ObtenerReporteMensualAsync(userId, esCoordinador, anio, mes, tutorId, carreraId, mesInput);
             return View(vm);
         }
 

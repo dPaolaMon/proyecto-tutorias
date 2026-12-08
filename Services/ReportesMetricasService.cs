@@ -48,6 +48,66 @@ namespace tutorias.Services
                 advertencias.Add("La fecha de fin no puede ser anterior a la fecha de inicio; se ajustó el periodo.");
             }
 
+            // Cargar y validar catálogos de filtros antes de consultar
+            var carrerasDisponibles = await ObtenerListaCarrerasAsync();
+            var tiposTutorDisponibles = ObtenerListaTiposTutor();
+            var tutoresDisponibles = esCoordinador ? await ObtenerListaTutoresAsync() : new List<SelectListItem>();
+
+            int? carreraIdValida = null;
+            if (filtro.CarreraId.HasValue)
+            {
+                if (filtro.CarreraId.Value > 0 && carrerasDisponibles.Any(c => c.Value == filtro.CarreraId.Value.ToString()))
+                {
+                    carreraIdValida = filtro.CarreraId.Value;
+                }
+                else
+                {
+                    advertencias.Add("La carrera especificada no existe; se muestran todas las carreras.");
+                }
+            }
+
+            var materiasDisponibles = await ObtenerListaMateriasAsync(carreraIdValida);
+
+            int? materiaIdValida = null;
+            if (filtro.MateriaId.HasValue)
+            {
+                if (filtro.MateriaId.Value > 0 && materiasDisponibles.Any(m => m.Value == filtro.MateriaId.Value.ToString()))
+                {
+                    materiaIdValida = filtro.MateriaId.Value;
+                }
+                else
+                {
+                    advertencias.Add("La materia especificada no existe o no pertenece a la carrera seleccionada; se muestran todas las materias.");
+                }
+            }
+
+            string? tutorIdValido = null;
+            if (esCoordinador && !string.IsNullOrWhiteSpace(filtro.TutorId))
+            {
+                var tutorTrim = filtro.TutorId.Trim();
+                if (tutoresDisponibles.Any(t => t.Value == tutorTrim))
+                {
+                    tutorIdValido = tutorTrim;
+                }
+                else
+                {
+                    advertencias.Add("El tutor especificado no existe o no está activo; se muestran todos los tutores.");
+                }
+            }
+
+            TipoTutor? tipoTutorValido = null;
+            if (filtro.TipoTutor.HasValue && filtro.TipoTutor.Value != TipoTutor.Ninguno)
+            {
+                if (filtro.TipoTutor.Value == TipoTutor.DocenteTutor || filtro.TipoTutor.Value == TipoTutor.AlumnoTutor)
+                {
+                    tipoTutorValido = filtro.TipoTutor.Value;
+                }
+                else
+                {
+                    advertencias.Add("La modalidad de tutoría especificada no es válida; se muestran todas las modalidades.");
+                }
+            }
+
             // Convertir a UTC con base en la zona horaria de México de forma portable y segura
             var (inicioUtc, finUtc) = TimeHelper.GetRangoUtcPeriodo(fechaInicio, fechaFin);
 
@@ -67,25 +127,25 @@ namespace tutorias.Services
             }
             else
             {
-                if (!string.IsNullOrWhiteSpace(filtro.TutorId))
+                if (!string.IsNullOrWhiteSpace(tutorIdValido))
                 {
-                    query = query.Where(a => a.Sesion != null && a.Sesion.TutorId == filtro.TutorId);
+                    query = query.Where(a => a.Sesion != null && a.Sesion.TutorId == tutorIdValido);
                 }
 
-                if (filtro.CarreraId.HasValue && filtro.CarreraId.Value > 0)
+                if (carreraIdValida.HasValue)
                 {
-                    query = query.Where(a => (a.Alumno != null && a.Alumno.CarreraId == filtro.CarreraId.Value) ||
-                                             (a.Sesion != null && a.Sesion.Materia != null && a.Sesion.Materia.CarreraId == filtro.CarreraId.Value));
+                    query = query.Where(a => (a.Alumno != null && a.Alumno.CarreraId == carreraIdValida.Value) ||
+                                             (a.Sesion != null && a.Sesion.Materia != null && a.Sesion.Materia.CarreraId == carreraIdValida.Value));
                 }
 
-                if (filtro.TipoTutor.HasValue && filtro.TipoTutor.Value != TipoTutor.Ninguno)
+                if (tipoTutorValido.HasValue)
                 {
-                    query = query.Where(a => a.Sesion != null && a.Sesion.Tutor != null && a.Sesion.Tutor.TipoTutor == filtro.TipoTutor.Value);
+                    query = query.Where(a => a.Sesion != null && a.Sesion.Tutor != null && a.Sesion.Tutor.TipoTutor == tipoTutorValido.Value);
                 }
 
-                if (filtro.MateriaId.HasValue && filtro.MateriaId.Value > 0)
+                if (materiaIdValida.HasValue)
                 {
-                    query = query.Where(a => a.Sesion != null && a.Sesion.MateriaId == filtro.MateriaId.Value);
+                    query = query.Where(a => a.Sesion != null && a.Sesion.MateriaId == materiaIdValida.Value);
                 }
             }
 
@@ -164,10 +224,10 @@ namespace tutorias.Services
                 {
                     FechaInicio = fechaInicio,
                     FechaFin = fechaFin,
-                    CarreraId = filtro.CarreraId,
-                    TipoTutor = filtro.TipoTutor,
-                    MateriaId = filtro.MateriaId,
-                    TutorId = filtro.TutorId
+                    CarreraId = carreraIdValida,
+                    TipoTutor = tipoTutorValido,
+                    MateriaId = materiaIdValida,
+                    TutorId = tutorIdValido
                 },
                 EsCoordinador = esCoordinador,
                 PeriodoTexto = periodoTexto,
@@ -190,19 +250,11 @@ namespace tutorias.Services
                 DistribucionCarreras = distribucionCarreras
             };
 
-            // Llenar catálogos para filtros
-            vm.CarrerasDisponibles = await ObtenerListaCarrerasAsync();
-            var carreraValidaParaMaterias = filtro.CarreraId.HasValue
-                && vm.CarrerasDisponibles.Any(c => c.Value == filtro.CarreraId.Value.ToString())
-                ? filtro.CarreraId
-                : null;
-            vm.MateriasDisponibles = await ObtenerListaMateriasAsync(carreraValidaParaMaterias);
-            vm.TiposTutorDisponibles = ObtenerListaTiposTutor();
-
-            if (esCoordinador)
-            {
-                vm.TutoresDisponibles = await ObtenerListaTutoresAsync();
-            }
+            // Catálogos ya consultados y validados
+            vm.CarrerasDisponibles = carrerasDisponibles;
+            vm.MateriasDisponibles = materiasDisponibles;
+            vm.TiposTutorDisponibles = tiposTutorDisponibles;
+            vm.TutoresDisponibles = tutoresDisponibles;
 
             return vm;
         }

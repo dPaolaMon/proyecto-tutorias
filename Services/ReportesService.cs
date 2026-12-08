@@ -28,14 +28,52 @@ namespace tutorias.Services
             string? tutorFiltroId,
             int? carreraFiltroId)
         {
+            var advertencias = new List<string>();
             var fechaSolicitada = fecha?.Date;
             var fechaReal = fechaSolicitada.HasValue
                 ? TimeHelper.AcotarFechaOperativa(fechaSolicitada.Value)
                 : TimeHelper.TodayMexico;
-            string? advertencia = fechaSolicitada.HasValue && fechaSolicitada.Value != fechaReal
-                ? $"La fecha solicitada está fuera del rango operativo permitido (01/01/2020 al {TimeHelper.TodayMexico:dd/MM/yyyy}); se ajustó a {fechaReal:dd/MM/yyyy}."
-                : null;
+            if (fechaSolicitada.HasValue && fechaSolicitada.Value != fechaReal)
+            {
+                advertencias.Add($"La fecha solicitada está fuera del rango operativo permitido (01/01/2020 al {TimeHelper.TodayMexico:dd/MM/yyyy}); se ajustó a {fechaReal:dd/MM/yyyy}.");
+            }
             var (inicioUtc, finUtc) = TimeHelper.GetRangoUtcDia(fechaReal);
+
+            List<SelectListItem> tutoresDisponibles = new();
+            List<SelectListItem> carrerasDisponibles = new();
+            string? tutorFiltroValido = null;
+            int? carreraFiltroValida = null;
+
+            if (esCoordinador)
+            {
+                tutoresDisponibles = await ObtenerListaTutoresAsync();
+                carrerasDisponibles = await ObtenerListaCarrerasAsync();
+
+                if (!string.IsNullOrWhiteSpace(tutorFiltroId))
+                {
+                    var tutorTrim = tutorFiltroId.Trim();
+                    if (tutoresDisponibles.Any(t => t.Value == tutorTrim))
+                    {
+                        tutorFiltroValido = tutorTrim;
+                    }
+                    else
+                    {
+                        advertencias.Add("El tutor especificado no existe o no está activo; se muestran todos los tutores.");
+                    }
+                }
+
+                if (carreraFiltroId.HasValue)
+                {
+                    if (carreraFiltroId.Value > 0 && carrerasDisponibles.Any(c => c.Value == carreraFiltroId.Value.ToString()))
+                    {
+                        carreraFiltroValida = carreraFiltroId.Value;
+                    }
+                    else
+                    {
+                        advertencias.Add("La carrera especificada no existe; se muestran todas las carreras.");
+                    }
+                }
+            }
 
             var query = _context.Asistencias
                 .Include(a => a.Alumno)
@@ -52,14 +90,14 @@ namespace tutorias.Services
             }
             else
             {
-                if (!string.IsNullOrWhiteSpace(tutorFiltroId))
+                if (!string.IsNullOrWhiteSpace(tutorFiltroValido))
                 {
-                    query = query.Where(a => a.Sesion != null && a.Sesion.TutorId == tutorFiltroId);
+                    query = query.Where(a => a.Sesion != null && a.Sesion.TutorId == tutorFiltroValido);
                 }
 
-                if (carreraFiltroId.HasValue && carreraFiltroId.Value > 0)
+                if (carreraFiltroValida.HasValue)
                 {
-                    query = query.Where(a => a.Alumno != null && a.Alumno.CarreraId == carreraFiltroId.Value);
+                    query = query.Where(a => a.Alumno != null && a.Alumno.CarreraId == carreraFiltroValida.Value);
                 }
             }
 
@@ -74,7 +112,7 @@ namespace tutorias.Services
                     : (!string.IsNullOrWhiteSpace(a.Alumno?.Academia) ? a.Alumno.Academia : "UPIICSA");
 
                 var metodoTexto = a.Metodo == MetodoAsistencia.CodigoQR
-                    ? "Codigo QR"
+                    ? "Código QR"
                     : "Manual / Solicitud";
 
                 return new ReporteDiarioItemViewModel
@@ -96,16 +134,12 @@ namespace tutorias.Services
                 FechaTexto = ObtenerFechaTexto(fechaReal),
                 Items = items,
                 EsCoordinador = esCoordinador,
-                TutorFiltroId = tutorFiltroId,
-                CarreraFiltroId = carreraFiltroId,
-                MensajeAdvertencia = advertencia
+                TutorFiltroId = tutorFiltroValido,
+                CarreraFiltroId = carreraFiltroValida,
+                MensajeAdvertencia = advertencias.Count > 0 ? string.Join(" ", advertencias) : null,
+                TutoresDisponibles = tutoresDisponibles,
+                CarrerasDisponibles = carrerasDisponibles
             };
-
-            if (esCoordinador)
-            {
-                vm.TutoresDisponibles = await ObtenerListaTutoresAsync();
-                vm.CarrerasDisponibles = await ObtenerListaCarrerasAsync();
-            }
 
             return vm;
         }
@@ -116,13 +150,93 @@ namespace tutorias.Services
             int? anio,
             int? mes,
             string? tutorFiltroId,
-            int? carreraFiltroId)
+            int? carreraFiltroId,
+            string? mesInput = null)
         {
             var ahoraMexico = TimeHelper.NowMexico;
-            var anioReal = anio.HasValue && anio.Value >= 2000 && anio.Value <= 2100 ? anio.Value : ahoraMexico.Year;
-            var mesReal = mes.HasValue && mes.Value >= 1 && mes.Value <= 12 ? mes.Value : ahoraMexico.Month;
+            var advertencias = new List<string>();
+            var anioReal = ahoraMexico.Year;
+            var mesReal = ahoraMexico.Month;
+
+            var formatoMesInputValido = true;
+            if (!string.IsNullOrWhiteSpace(mesInput))
+            {
+                var partes = mesInput.Trim().Split('-');
+                if (partes.Length == 2
+                    && partes[0].Length == 4
+                    && partes[1].Length >= 1 && partes[1].Length <= 2
+                    && int.TryParse(partes[0], NumberStyles.None, CultureInfo.InvariantCulture, out var aParsed)
+                    && int.TryParse(partes[1], NumberStyles.None, CultureInfo.InvariantCulture, out var mParsed))
+                {
+                    anio = aParsed;
+                    mes = mParsed;
+                }
+                else
+                {
+                    formatoMesInputValido = false;
+                    advertencias.Add("El periodo ingresado no tiene un formato válido (AAAA-MM); se muestra el mes actual.");
+                }
+            }
+
+            if (formatoMesInputValido && (anio.HasValue || mes.HasValue))
+            {
+                var minAnio = TimeHelper.FechaMinimaOperativa.Year;
+                var minMes = TimeHelper.FechaMinimaOperativa.Month;
+
+                var periodoValido = anio.HasValue
+                    && mes.HasValue
+                    && mes.Value >= 1 && mes.Value <= 12
+                    && (anio.Value > minAnio || (anio.Value == minAnio && mes.Value >= minMes))
+                    && (anio.Value < ahoraMexico.Year || (anio.Value == ahoraMexico.Year && mes.Value <= ahoraMexico.Month));
+
+                if (periodoValido)
+                {
+                    anioReal = anio!.Value;
+                    mesReal = mes!.Value;
+                }
+                else
+                {
+                    advertencias.Add($"El periodo solicitado está fuera del rango operativo permitido (enero {minAnio} a {ObtenerNombreMes(ahoraMexico.Month).ToLowerInvariant()} {ahoraMexico.Year}); se restableció al mes actual.");
+                }
+            }
 
             var (inicioUtc, finUtc) = TimeHelper.GetRangoUtcMes(anioReal, mesReal);
+
+            List<SelectListItem> tutoresDisponibles = new();
+            List<SelectListItem> carrerasDisponibles = new();
+            string? tutorFiltroValido = null;
+            int? carreraFiltroValida = null;
+
+            if (esCoordinador)
+            {
+                tutoresDisponibles = await ObtenerListaTutoresAsync();
+                carrerasDisponibles = await ObtenerListaCarrerasAsync();
+
+                if (!string.IsNullOrWhiteSpace(tutorFiltroId))
+                {
+                    var tutorTrim = tutorFiltroId.Trim();
+                    if (tutoresDisponibles.Any(t => t.Value == tutorTrim))
+                    {
+                        tutorFiltroValido = tutorTrim;
+                    }
+                    else
+                    {
+                        advertencias.Add("El tutor especificado no existe o no está activo; se muestran todos los tutores.");
+                    }
+                }
+
+                if (carreraFiltroId.HasValue)
+                {
+                    if (carreraFiltroId.Value > 0 && carrerasDisponibles.Any(c => c.Value == carreraFiltroId.Value.ToString()))
+                    {
+                        carreraFiltroValida = carreraFiltroId.Value;
+                    }
+                    else
+                    {
+                        advertencias.Add("La carrera especificada no existe; se muestran todas las carreras.");
+                    }
+                }
+            }
 
             var query = _context.Asistencias
                 .Include(a => a.Alumno)
@@ -136,14 +250,14 @@ namespace tutorias.Services
             }
             else
             {
-                if (!string.IsNullOrWhiteSpace(tutorFiltroId))
+                if (!string.IsNullOrWhiteSpace(tutorFiltroValido))
                 {
-                    query = query.Where(a => a.Sesion != null && a.Sesion.TutorId == tutorFiltroId);
+                    query = query.Where(a => a.Sesion != null && a.Sesion.TutorId == tutorFiltroValido);
                 }
 
-                if (carreraFiltroId.HasValue && carreraFiltroId.Value > 0)
+                if (carreraFiltroValida.HasValue)
                 {
-                    query = query.Where(a => a.Alumno != null && a.Alumno.CarreraId == carreraFiltroId.Value);
+                    query = query.Where(a => a.Alumno != null && a.Alumno.CarreraId == carreraFiltroValida.Value);
                 }
             }
 
@@ -178,15 +292,12 @@ namespace tutorias.Services
                 MesNombre = $"{ObtenerNombreMes(mesReal)} {anioReal}",
                 Items = agrupados,
                 EsCoordinador = esCoordinador,
-                TutorFiltroId = tutorFiltroId,
-                CarreraFiltroId = carreraFiltroId
+                TutorFiltroId = tutorFiltroValido,
+                CarreraFiltroId = carreraFiltroValida,
+                MensajeAdvertencia = advertencias.Count > 0 ? string.Join(" ", advertencias) : null,
+                TutoresDisponibles = tutoresDisponibles,
+                CarrerasDisponibles = carrerasDisponibles
             };
-
-            if (esCoordinador)
-            {
-                vm.TutoresDisponibles = await ObtenerListaTutoresAsync();
-                vm.CarrerasDisponibles = await ObtenerListaCarrerasAsync();
-            }
 
             return vm;
         }

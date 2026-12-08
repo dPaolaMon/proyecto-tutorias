@@ -1,6 +1,8 @@
 @model tutorias.Models.ViewModels.ReporteMensualViewModel
+@using tutorias.Helpers
 @{
     ViewData["Title"] = "Reporte Mensual de Asistencias";
+    var mesMaxInput = TimeHelper.NowMexico.ToString("yyyy-MM");
 }
 
 <div class="container-fluid px-0 mb-5">
@@ -10,16 +12,16 @@
         <div class="py-4 px-4 text-white bg-ipn-guinda d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
                 <span class="badge bg-white text-ipn-guinda fw-bold mb-2">Seguimiento Institucional</span>
-                <h1 class="h3 fw-bold mb-1">Reportes de Asistencia a Tutorias</h1>
+                <h1 class="h3 fw-bold mb-1">Reportes de Asistencia a Tutorías</h1>
                 <p class="mb-0 text-white-50 small">
-                    Consulta diaria y mensual de alumnos atendidos en sesiones de tutoria presencial.
+                    Consulta diaria y mensual de alumnos atendidos en sesiones de tutoría presencial.
                 </p>
             </div>
             <div class="d-flex gap-2">
                 @if (Model.EsCoordinador)
                 {
                     <a asp-controller="Coordinacion" asp-action="Index" class="btn btn-outline-light btn-sm fw-semibold">
-                        <i class="bi bi-shield-check me-1"></i> Panel Coordinacion
+                        <i class="bi bi-shield-check me-1"></i> Panel Coordinación
                     </a>
                 }
                 else
@@ -35,7 +37,10 @@
         <div class="bg-white border-bottom px-4 pt-2">
             <ul class="nav nav-tabs border-bottom-0">
                 <li class="nav-item">
-                    <a class="nav-link text-secondary fw-semibold" asp-action="Diario">
+                    <a class="nav-link text-secondary fw-semibold"
+                       asp-action="Diario"
+                       asp-route-tutorId="@Model.TutorFiltroId"
+                       asp-route-carreraId="@Model.CarreraFiltroId">
                         <i class="bi bi-calendar-day me-1"></i> Reporte Diario
                     </a>
                 </li>
@@ -50,6 +55,13 @@
         </div>
     </div>
 
+    @if (!string.IsNullOrWhiteSpace(Model.MensajeAdvertencia))
+    {
+        <div class="alert alert-warning border-0 shadow-sm small mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> @Model.MensajeAdvertencia
+        </div>
+    }
+
     <!-- Barra de Filtros y Búsqueda -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">
         <div class="card-body p-4">
@@ -58,7 +70,7 @@
                     <label class="form-label small fw-bold text-secondary text-uppercase mb-1">
                         <i class="bi bi-calendar-month me-1"></i> Mes y Año
                     </label>
-                    <input type="month" name="mesInput" value="@Model.MesInput" class="form-control" />
+                    <input type="month" name="mesInput" value="@Model.MesInput" min="2020-01" max="@mesMaxInput" class="form-control" />
                 </div>
 
                 @if (Model.EsCoordinador)
@@ -100,7 +112,7 @@
                     <i class="bi bi-calendar-check text-ipn-guinda me-1"></i> Resumen Consolidado: @Model.MesNombre
                 </h5>
                 <span class="text-muted small">
-                    Alumnos unicos que recibieron tutoria presencial durante el mes.
+                    Alumnos únicos que recibieron tutoría presencial durante el mes.
                 </span>
             </div>
             <div class="d-flex gap-2 flex-wrap">
@@ -131,7 +143,7 @@
                                 <th class="ps-3 py-3" style="width: 50px;">#</th>
                                 <th>Nombre Completo del Alumno</th>
                                 <th>Boleta</th>
-                                <th>Programa Academico</th>
+                                <th>Programa Académico</th>
                                 <th class="text-center pe-3">Asistencias en el Mes</th>
                             </tr>
                         </thead>
@@ -165,10 +177,10 @@
 
         <div class="card-footer bg-light border-top p-3 text-muted small d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
             <div>
-                Consolidado mensual con conteo unico por alumno tutorado.
+                Consolidado mensual con conteo único por alumno tutorado.
             </div>
             <div>
-                Periodo: @Model.MesNombre
+                Período: @Model.MesNombre
             </div>
         </div>
     </div>
