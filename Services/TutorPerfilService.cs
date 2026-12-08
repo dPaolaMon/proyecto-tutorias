@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using tutorias.Data;
@@ -8,6 +9,10 @@ namespace tutorias.Services
 {
     public class TutorPerfilService : ITutorPerfilService
     {
+        private static readonly Regex LugarValidoRegex = new(
+            @"^(?=.*[A-Za-zÁÉÍÓÚáéíóúñÑüÜ0-9])[A-Za-zÁÉÍÓÚáéíóúñÑüÜ0-9\s\.\-\/,#()]+$",
+            RegexOptions.Compiled);
+
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
 
@@ -144,6 +149,7 @@ namespace tutorias.Services
         {
             var perfil = await _context.TutoresPerfiles
                 .Include(p => p.MateriasImpartidas)
+                .Include(p => p.Horarios)
                 .FirstOrDefaultAsync(p => p.UserId == userId);
 
             if (perfil == null)
@@ -161,18 +167,52 @@ namespace tutorias.Services
             {
                 return (false, "Solo puedes registrar un máximo de 5 materias en tu perfil.");
             }
+            if (seleccionadas.Any(id => id <= 0))
+            {
+                return (false, "Una o más materias seleccionadas no existen en el catálogo institucional.");
+            }
 
-            perfil.Biografia = model.Biografia?.Trim();
+            var materiasValidas = await _context.Materias
+                .Where(m => seleccionadas.Contains(m.Id))
+                .Select(m => m.Id)
+                .ToListAsync();
+
+            if (materiasValidas.Count != seleccionadas.Count)
+            {
+                return (false, "Una o más materias seleccionadas no existen en el catálogo institucional.");
+            }
+
+            var biografiaNormalizada = model.Biografia?.Replace("\r\n", "\n").Replace("\r", "\n").Trim();
+            if (biografiaNormalizada != null && biografiaNormalizada.Length > 500)
+            {
+                return (false, "La biografía no puede exceder los 500 caracteres.");
+            }
+
+            perfil.Biografia = string.IsNullOrEmpty(biografiaNormalizada) ? null : biografiaNormalizada;
             perfil.EsPublico = model.EsPublico;
 
-            // Remover materias desmarcadas
+            // Remover materias desmarcadas y desactivar los horarios vinculados a ellas
             var aEliminar = perfil.MateriasImpartidas
                 .Where(tm => !seleccionadas.Contains(tm.MateriaId))
                 .ToList();
 
+            var idsEliminados = aEliminar.Select(tm => tm.MateriaId).ToHashSet();
             foreach (var item in aEliminar)
             {
                 _context.TutoresMaterias.Remove(item);
+            }
+
+            var horariosDesactivados = Array.Empty<TutorHorario>();
+            if (idsEliminados.Count > 0)
+            {
+                horariosDesactivados = perfil.Horarios
+                    .Where(h => h.Activo && h.MateriaId.HasValue && idsEliminados.Contains(h.MateriaId.Value))
+                    .ToArray();
+
+                foreach (var horario in horariosDesactivados)
+                {
+                    horario.Activo = false;
+                }
             }
 
             // Agregar materias nuevas
@@ -191,6 +231,12 @@ namespace tutorias.Services
             }
 
             await _context.SaveChangesAsync();
+            if (horariosDesactivados.Length > 0)
+            {
+                await _avisos.HorariosEliminadosAsync(userId, horariosDesactivados);
+                return (true, $"Tu perfil académico y materias se han guardado exitosamente. Se desactivaron {horariosDesactivados.Length} horario(s) vinculado(s) a las materias retiradas.");
+            }
+
             return (true, null);
         }
 
@@ -198,6 +244,7 @@ namespace tutorias.Services
         {
             var perfil = await _context.TutoresPerfiles
                 .Include(p => p.Horarios)
+                .Include(p => p.MateriasImpartidas)
                 .FirstOrDefaultAsync(p => p.UserId == userId);
 
             if (perfil == null)
@@ -216,25 +263,56 @@ namespace tutorias.Services
                 return (false, "Las tutorías solo pueden programarse de Lunes a Viernes.");
             }
 
-            var horaInicio = new TimeSpan(inicio.Hours, inicio.Minutes, 0);
-            var horaFin = new TimeSpan(fin.Hours, fin.Minutes, 0);
+            // Rechazar TimeSpan con días (> 24h), negativos o segundos no nulos antes de comparar
+            if (inicio < TimeSpan.Zero || inicio >= TimeSpan.FromHours(24) ||
+                fin < TimeSpan.Zero || fin > TimeSpan.FromHours(24) ||
+                inicio.Seconds != 0 || fin.Seconds != 0 ||
+                inicio.Milliseconds != 0 || fin.Milliseconds != 0)
+            {
+                return (false, "Las horas deben expresarse en formato HH:mm dentro de un mismo día.");
+            }
 
             var horaMin = TimeSpan.FromHours(7);
             var horaMax = TimeSpan.FromHours(22);
 
-            if (horaInicio < horaMin || horaFin > horaMax)
+            if (inicio < horaMin || fin > horaMax)
             {
                 return (false, "El horario de atención debe ubicarse dentro del rango de 07:00 a 22:00.");
             }
 
-            if (horaInicio >= horaFin)
+            if (inicio >= fin)
             {
                 return (false, "La hora de inicio debe ser anterior a la hora de fin.");
             }
 
-            if (string.IsNullOrWhiteSpace(model.Lugar))
+            if (fin - inicio < TimeSpan.FromMinutes(30))
+            {
+                return (false, "Cada bloque de tutoría debe tener una duración mínima de 30 minutos.");
+            }
+
+            var horaInicio = inicio;
+            var horaFin = fin;
+
+            var lugarLimpio = model.Lugar?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(lugarLimpio))
             {
                 return (false, "Debes especificar el salón o lugar físico asignado.");
+            }
+            if (lugarLimpio.Length < 3 || lugarLimpio.Length > 100)
+            {
+                return (false, "El salón o lugar debe tener entre 3 y 100 caracteres.");
+            }
+            if (!LugarValidoRegex.IsMatch(lugarLimpio))
+            {
+                return (false, "El salón o lugar debe contener al menos una letra o número y solo caracteres válidos.");
+            }
+
+            if (model.MateriaId.HasValue)
+            {
+                if (model.MateriaId.Value <= 0 || !perfil.MateriasImpartidas.Any(tm => tm.MateriaId == model.MateriaId.Value))
+                {
+                    return (false, "La materia seleccionada no forma parte de las materias asignadas a tu perfil de tutor.");
+                }
             }
 
             // Validar no solapamiento para el mismo tutor directamente contra BD (incluye cruces de 1 minuto)
@@ -273,7 +351,7 @@ namespace tutorias.Services
                 var cambio = horarioExistente.DiaSemana != dia
                     || horarioExistente.HoraInicio != horaInicio
                     || horarioExistente.HoraFin != horaFin
-                    || horarioExistente.Lugar != model.Lugar.Trim();
+                    || horarioExistente.Lugar != lugarLimpio;
                 if (cambio)
                 {
                     anterior = new TutorHorario
@@ -289,7 +367,7 @@ namespace tutorias.Services
                 horarioExistente.DiaSemana = dia;
                 horarioExistente.HoraInicio = horaInicio;
                 horarioExistente.HoraFin = horaFin;
-                horarioExistente.Lugar = model.Lugar.Trim();
+                horarioExistente.Lugar = lugarLimpio;
                 horarioExistente.MateriaId = model.MateriaId;
             }
             else
@@ -300,7 +378,7 @@ namespace tutorias.Services
                     DiaSemana = dia,
                     HoraInicio = horaInicio,
                     HoraFin = horaFin,
-                    Lugar = model.Lugar.Trim(),
+                    Lugar = lugarLimpio,
                     MateriaId = model.MateriaId,
                     Activo = true
                 };

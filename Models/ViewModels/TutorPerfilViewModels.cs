@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using tutorias.Helpers;
 using tutorias.Models;
 
 namespace tutorias.Models.ViewModels
@@ -69,6 +71,7 @@ namespace tutorias.Models.ViewModels
 
     public class GuardarTutorPerfilInputModel
     {
+        [ModelBinder(BinderType = typeof(NormalizarSaltosLineaModelBinder))]
         [StringLength(500, ErrorMessage = "La biografía no puede exceder los 500 caracteres.")]
         public string? Biografia { get; set; }
 
@@ -94,7 +97,9 @@ namespace tutorias.Models.ViewModels
         public TimeSpan? HoraFin { get; set; }
 
         [Required(ErrorMessage = "El salón o lugar es obligatorio.")]
-        [StringLength(100, ErrorMessage = "El salón o lugar no puede exceder los 100 caracteres.")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "El salón o lugar debe tener entre 3 y 100 caracteres.")]
+        [RegularExpression(@"^(?=.*[A-Za-zÁÉÍÓÚáéíóúñÑüÜ0-9])[A-Za-zÁÉÍÓÚáéíóúñÑüÜ0-9\s\.\-\/,#()]+$",
+            ErrorMessage = "El salón o lugar debe contener al menos una letra o número y solo caracteres válidos.")]
         [Display(Name = "Salón o lugar")]
         public string Lugar { get; set; } = string.Empty;
 

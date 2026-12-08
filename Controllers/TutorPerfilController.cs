@@ -36,26 +36,34 @@ namespace tutorias.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GuardarPerfil(GuardarTutorPerfilInputModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                TempData["ErrorMessage"] = ModelState.ResumenErrores();
-                return RedirectToAction(nameof(Index));
-            }
-
             var userId = _userManager.GetUserId(User);
             if (string.IsNullOrEmpty(userId)) return Challenge();
 
-            var (success, error) = await _tutorPerfilService.ActualizarPerfilAsync(userId, model);
-            if (success)
+            if (!ModelState.IsValid)
             {
-                TempData["SuccessMessage"] = "Tu perfil académico y materias se han guardado exitosamente.";
-            }
-            else
-            {
-                TempData["ErrorMessage"] = error ?? "Error al actualizar el perfil.";
+                TempData["ErrorMessage"] = ModelState.ResumenErrores();
+                var vmError = await _tutorPerfilService.GetPerfilAsync(userId);
+                vmError.Biografia = model.Biografia;
+                vmError.EsPublico = model.EsPublico;
+                vmError.MateriasSeleccionadasIds = model.MateriasSeleccionadasIds ?? new List<int>();
+                ViewData["ActiveTab"] = "perfil";
+                return View(nameof(Index), vmError);
             }
 
-            return RedirectToAction(nameof(Index));
+            var (success, mensaje) = await _tutorPerfilService.ActualizarPerfilAsync(userId, model);
+            if (success)
+            {
+                TempData["SuccessMessage"] = mensaje ?? "Tu perfil académico y materias se han guardado exitosamente.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            TempData["ErrorMessage"] = mensaje ?? "Error al actualizar el perfil.";
+            var vm = await _tutorPerfilService.GetPerfilAsync(userId);
+            vm.Biografia = model.Biografia;
+            vm.EsPublico = model.EsPublico;
+            vm.MateriasSeleccionadasIds = model.MateriasSeleccionadasIds ?? new List<int>();
+            ViewData["ActiveTab"] = "perfil";
+            return View(nameof(Index), vm);
         }
 
         [HttpPost]

@@ -2,6 +2,8 @@
 @using tutorias.Models
 @{
     ViewData["Title"] = "Mi Perfil de Tutor y Horarios";
+    var activeTab = ViewData["ActiveTab"] as string;
+    var esPerfilActivo = string.Equals(activeTab, "perfil", StringComparison.OrdinalIgnoreCase);
     var diasSemana = new[]
     {
         DiaSemana.Lunes,
@@ -75,13 +77,13 @@
     <!-- Pestañas de Navegación del Panel del Tutor -->
     <ul class="nav nav-tabs mb-4 border-bottom-0 gap-2" id="tutorTabs" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active fw-semibold text-dark shadow-sm rounded-top border" id="horarios-tab" data-bs-toggle="tab" data-bs-target="#horariosPane" type="button" role="tab" aria-controls="horariosPane" aria-selected="true">
+            <button class="nav-link @(!esPerfilActivo ? "active" : "") fw-semibold text-dark shadow-sm rounded-top border" id="horarios-tab" data-bs-toggle="tab" data-bs-target="#horariosPane" type="button" role="tab" aria-controls="horariosPane" aria-selected="@(!esPerfilActivo ? "true" : "false")">
                 <i class="bi bi-calendar3 me-1"></i> Calendario y Salones Asignados
                 <span class="badge bg-ipn-guinda text-white ms-1">@Model.Horarios.Count</span>
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link fw-semibold text-dark shadow-sm rounded-top border" id="perfil-tab" data-bs-toggle="tab" data-bs-target="#perfilPane" type="button" role="tab" aria-controls="perfilPane" aria-selected="false">
+            <button class="nav-link @(esPerfilActivo ? "active" : "") fw-semibold text-dark shadow-sm rounded-top border" id="perfil-tab" data-bs-toggle="tab" data-bs-target="#perfilPane" type="button" role="tab" aria-controls="perfilPane" aria-selected="@(esPerfilActivo ? "true" : "false")">
                 <i class="bi bi-pencil-square me-1"></i> Semblanza y Materias
                 <span class="badge bg-secondary text-white ms-1">@Model.MateriasAsignadas.Count</span>
             </button>
@@ -90,7 +92,7 @@
 
     <div class="tab-content" id="tutorTabsContent">
         <!-- PESTAÑA 1: CALENDARIO Y SALONES -->
-        <div class="tab-pane fade show active" id="horariosPane" role="tabpanel" aria-labelledby="horarios-tab">
+        <div class="tab-pane fade @(!esPerfilActivo ? "show active" : "")" id="horariosPane" role="tabpanel" aria-labelledby="horarios-tab">
             <div class="card border-0 shadow-sm rounded-3 mb-4">
                 <div class="card-header bg-white p-3 d-flex justify-content-between align-items-center flex-wrap gap-2 border-0">
                     <div>
@@ -244,7 +246,7 @@
         </div>
 
         <!-- PESTAÑA 2: SEMBLANZA Y MATERIAS -->
-        <div class="tab-pane fade" id="perfilPane" role="tabpanel" aria-labelledby="perfil-tab">
+        <div class="tab-pane fade @(esPerfilActivo ? "show active" : "")" id="perfilPane" role="tabpanel" aria-labelledby="perfil-tab">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body p-4">
                     <form asp-action="GuardarPerfil" method="post" id="formGuardarPerfil">
@@ -361,12 +363,12 @@
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label for="horaInicioInput" class="form-label fw-bold small">Hora de Inicio:</label>
-                            <input type="time" id="horaInicioInput" name="HoraInicio" class="form-control" min="07:00" max="21:00" step="60" value="09:00" required />
-                            <div class="form-text small">Desde las 07:00</div>
+                            <input type="time" id="horaInicioInput" name="HoraInicio" class="form-control" min="07:00" max="21:30" step="60" value="09:00" required />
+                            <div class="form-text small">Desde las 07:00 (mín. 30 min)</div>
                         </div>
                         <div class="col-6">
                             <label for="horaFinInput" class="form-label fw-bold small">Hora de Fin:</label>
-                            <input type="time" id="horaFinInput" name="HoraFin" class="form-control" min="08:00" max="22:00" step="60" value="11:00" required />
+                            <input type="time" id="horaFinInput" name="HoraFin" class="form-control" min="07:30" max="22:00" step="60" value="11:00" required />
                             <div class="form-text small">Hasta las 22:00</div>
                         </div>
                     </div>
@@ -426,12 +428,12 @@
                         <div class="row g-2 mb-3">
                             <div class="col-6">
                                 <label class="form-label fw-bold small">Hora de Inicio:</label>
-                                <input type="time" name="HoraInicio" class="form-control" min="07:00" max="21:00" step="60" value="@h.HoraInicio.ToString(@"hh\:mm")" required />
-                                <div class="form-text small">Desde las 07:00</div>
+                                <input type="time" name="HoraInicio" class="form-control" min="07:00" max="21:30" step="60" value="@h.HoraInicio.ToString(@"hh\:mm")" required />
+                                <div class="form-text small">Desde las 07:00 (mín. 30 min)</div>
                             </div>
                             <div class="col-6">
                                 <label class="form-label fw-bold small">Hora de Fin:</label>
-                                <input type="time" name="HoraFin" class="form-control" min="08:00" max="22:00" step="60" value="@h.HoraFin.ToString(@"hh\:mm")" required />
+                                <input type="time" name="HoraFin" class="form-control" min="07:30" max="22:00" step="60" value="@h.HoraFin.ToString(@"hh\:mm")" required />
                                 <div class="form-text small">Hasta las 22:00</div>
                             </div>
                         </div>
