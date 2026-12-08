@@ -38,6 +38,7 @@ namespace tutorias.Models.ViewModels
         public string Mensaje { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Debes seleccionar al menos un destinatario.")]
+        [MinLength(1, ErrorMessage = "Debes seleccionar al menos un destinatario.")]
         public List<string> DestinatariosIds { get; set; } = new();
 
         public List<SelectListItem> DestinatariosDisponibles { get; set; } = new();

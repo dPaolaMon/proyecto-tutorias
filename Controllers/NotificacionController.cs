@@ -27,21 +27,29 @@ namespace tutorias.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarcarLeida(int id)
+        public async Task<IActionResult> MarcarLeida(int? id)
         {
-            if (id <= 0) return BadRequest();
+            if (!ModelState.IsValid || !id.HasValue || id.Value <= 0)
+            {
+                return BadRequest(new { success = false, error = "Identificador de notificación inválido." });
+            }
+
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-            var (success, error) = await _notificacionService.MarcarComoLeidaAsync(id, userId);
+            var (success, error) = await _notificacionService.MarcarComoLeidaAsync(id.Value, userId);
             return Json(new { success, error });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Eliminar(int id)
+        public async Task<IActionResult> Eliminar(int? id)
         {
-            if (id <= 0) return BadRequest();
+            if (!ModelState.IsValid || !id.HasValue || id.Value <= 0)
+            {
+                return BadRequest(new { success = false, error = "Identificador de notificación inválido." });
+            }
+
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-            var (success, error) = await _notificacionService.EliminarAsync(id, userId);
+            var (success, error) = await _notificacionService.EliminarAsync(id.Value, userId);
             return Json(new { success, error });
         }
 
@@ -72,6 +80,11 @@ namespace tutorias.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             var esCoordinador = User.IsInRole("Coordinador");
+
+            if (model.DestinatariosIds == null || !model.DestinatariosIds.Any(id => !string.IsNullOrWhiteSpace(id)))
+            {
+                ModelState.AddModelError(nameof(model.DestinatariosIds), "Debes seleccionar al menos un destinatario.");
+            }
 
             if (!ModelState.IsValid)
             {
