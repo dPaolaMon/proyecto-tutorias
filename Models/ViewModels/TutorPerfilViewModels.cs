@@ -51,15 +51,7 @@ namespace tutorias.Models.ViewModels
     {
         public int Id { get; set; }
         public DiaSemana DiaSemana { get; set; }
-        public string DiaSemanaNombre => DiaSemana switch
-        {
-            DiaSemana.Lunes => "Lunes",
-            DiaSemana.Martes => "Martes",
-            DiaSemana.Miercoles => "Miércoles",
-            DiaSemana.Jueves => "Jueves",
-            DiaSemana.Viernes => "Viernes",
-            _ => "Desconocido"
-        };
+        public string DiaSemanaNombre => DiaSemana.ObtenerNombre();
         public TimeSpan HoraInicio { get; set; }
         public TimeSpan HoraFin { get; set; }
         public string HorarioFormato => $"{HoraInicio:hh\\:mm} - {HoraFin:hh\\:mm}";

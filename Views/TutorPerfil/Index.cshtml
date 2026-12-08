@@ -1,5 +1,6 @@
 @model tutorias.Models.ViewModels.TutorPerfilViewModel
 @using tutorias.Models
+@using tutorias.Helpers
 @{
     ViewData["Title"] = "Mi Perfil de Tutor y Horarios";
     var activeTab = ViewData["ActiveTab"] as string;
@@ -130,7 +131,7 @@
                                     <div class="col" style="min-width: 180px;">
                                         <div class="card h-100 border-0 bg-light rounded-3">
                                             <div class="card-header bg-white border-0 py-2 text-center rounded-top-3 shadow-none">
-                                                <h6 class="fw-bold text-ipn-guinda mb-0">@dia</h6>
+                                                <h6 class="fw-bold text-ipn-guinda mb-0">@dia.ObtenerNombre()</h6>
                                                 <span class="small text-muted" style="font-size:0.75rem;">@itemsDia.Count sesiones</span>
                                             </div>
                                             <div class="card-body p-2 d-flex flex-column gap-2" style="min-height: 280px;">
@@ -191,7 +192,7 @@
                                     <li class="nav-item" role="presentation">
                                         <button class="nav-link py-1 px-2 small @(i == 0 ? "active bg-ipn-guinda text-white" : "text-dark bg-light")"
                                                 id="tab_dia_@dia" data-bs-toggle="tab" data-bs-target="#pane_dia_@dia" type="button" role="tab">
-                                            @dia.ToString().Substring(0, 3)
+                                            @dia.ObtenerNombre().Substring(0, 3)
                                             @if (count > 0)
                                             {
                                                 <span class="badge bg-secondary ms-1">@count</span>
@@ -208,7 +209,7 @@
                                     <div class="tab-pane fade @(i == 0 ? "show active" : "")" id="pane_dia_@dia" role="tabpanel">
                                         @if (!itemsDia.Any())
                                         {
-                                            <p class="text-center text-muted small py-4">No tienes sesiones registradas para el día @dia.</p>
+                                            <p class="text-center text-muted small py-4">No tienes sesiones registradas para el día @dia.ObtenerNombre().</p>
                                         }
                                         else
                                         {
@@ -283,10 +284,13 @@
                                 <div id="materiasErrorAlert" class="alert alert-danger py-2 px-3 small d-none mb-2" role="alert"></div>
 
                                 <div class="mb-3">
-                                    <input type="text" id="buscadorMaterias" class="form-control form-control-sm" placeholder="Filtrar materias por nombre o clave..." />
+                                    <input type="text" id="buscadorMaterias" class="form-control form-control-sm" maxlength="100" placeholder="Filtrar materias por nombre o clave..." />
                                 </div>
 
                                 <div class="border rounded-3 p-3 bg-light" style="max-height: 320px; overflow-y: auto;">
+                                    <div id="sinResultadosMaterias" class="text-center text-muted small py-3 d-none">
+                                        No se encontraron materias que coincidan con tu búsqueda.
+                                    </div>
                                     <div class="row g-2" id="contenedorMaterias">
                                         @foreach (var m in Model.MateriasDisponibles)
                                         {
@@ -346,9 +350,10 @@
                 <h5 class="modal-title fw-bold" id="modalHorarioLabel">Asignar Horario y Salón</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <form asp-action="GuardarHorario" method="post">
+            <form asp-action="GuardarHorario" method="post" class="form-horario-tutor">
                 @Html.AntiForgeryToken()
                 <div class="modal-body p-4">
+                    <div class="alert alert-danger py-2 px-3 small d-none horario-error-alert" role="alert"></div>
                     <div class="mb-3">
                         <label for="diaSemanaSelect" class="form-label fw-bold small">Día de la semana:</label>
                         <select id="diaSemanaSelect" name="DiaSemana" class="form-select" required>
@@ -411,16 +416,17 @@
                     <h5 class="modal-title fw-bold" id="labelEditar_@h.Id">Editar Horario y Salón</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <form asp-action="GuardarHorario" method="post">
+                <form asp-action="GuardarHorario" method="post" class="form-horario-tutor">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="Id" value="@h.Id" />
                     <div class="modal-body p-4">
+                        <div class="alert alert-danger py-2 px-3 small d-none horario-error-alert" role="alert"></div>
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Día de la semana:</label>
                             <select name="DiaSemana" class="form-select" required>
                                 @foreach (var d in diasSemana)
                                 {
-                                    <option value="@((int)d)" selected="@(h.DiaSemana == d)">@d</option>
+                                    <option value="@((int)d)" selected="@(h.DiaSemana == d)">@d.ObtenerNombre()</option>
                                 }
                             </select>
                         </div>
@@ -516,6 +522,7 @@
                     <ul class="text-muted small mb-3">
                         <li>Limpiará tu biografía académica registrada.</li>
                         <li>Desasociará todas las materias que impartes en la plataforma.</li>
+                        <li>Desactivará y eliminará tus horarios activos publicados (@Model.Horarios.Count bloque(s) activo(s)) y notificará a los alumnos con sesiones previas si corresponde.</li>
                         <li>Despublicará automáticamente tu perfil del Catálogo general de tutorías.</li>
                     </ul>
                     <div class="alert alert-light border small text-muted mb-0">
@@ -542,23 +549,78 @@
             });
         }
 
-        // Buscador interactivo de materias
+        // Buscador interactivo de materias (insensible a acentos y estado vacío)
         var buscador = document.getElementById('buscadorMaterias');
         var items = document.querySelectorAll('.item-materia');
+        var sinResultadosMaterias = document.getElementById('sinResultadosMaterias');
+        function normalizarTexto(texto) {
+            return (texto || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
         if (buscador && items.length > 0) {
             buscador.addEventListener('input', function () {
-                var query = buscador.value.trim().toLowerCase();
+                var query = normalizarTexto(buscador.value);
+                var visibles = 0;
                 items.forEach(function (el) {
-                    var nombre = el.getAttribute('data-nombre') || '';
-                    var clave = el.getAttribute('data-clave') || '';
-                    if (nombre.includes(query) || clave.includes(query)) {
+                    var nombre = normalizarTexto(el.getAttribute('data-nombre'));
+                    var clave = normalizarTexto(el.getAttribute('data-clave'));
+                    if (!query || nombre.includes(query) || clave.includes(query)) {
                         el.style.display = '';
+                        visibles++;
                     } else {
                         el.style.display = 'none';
                     }
                 });
+                if (sinResultadosMaterias) {
+                    sinResultadosMaterias.classList.toggle('d-none', visibles > 0);
+                }
             });
         }
+
+        // Validación cliente en modales de horario (evita perder datos por horas invertidas/duración/lugar)
+        var formsHorario = document.querySelectorAll('.form-horario-tutor');
+        function convertirMinutos(hhmm) {
+            if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return null;
+            var partes = hhmm.split(':');
+            return parseInt(partes[0], 10) * 60 + parseInt(partes[1], 10);
+        }
+        formsHorario.forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                var alerta = form.querySelector('.horario-error-alert');
+                var inicioInput = form.querySelector('input[name="HoraInicio"]');
+                var finInput = form.querySelector('input[name="HoraFin"]');
+                var lugarInput = form.querySelector('input[name="Lugar"]');
+                var minInicio = convertirMinutos(inicioInput ? inicioInput.value : '');
+                var minFin = convertirMinutos(finInput ? finInput.value : '');
+                var lugar = lugarInput ? lugarInput.value.trim() : '';
+                var mensaje = '';
+
+                if (minInicio === null || minFin === null) {
+                    mensaje = 'Completa la hora de inicio y la hora de fin en formato HH:mm.';
+                } else if (minInicio < 7 * 60 || minFin > 22 * 60) {
+                    mensaje = 'El horario de atención debe ubicarse dentro del rango de 07:00 a 22:00.';
+                } else if (minInicio >= minFin) {
+                    mensaje = 'La hora de inicio debe ser anterior a la hora de fin.';
+                } else if (minFin - minInicio < 30) {
+                    mensaje = 'Cada bloque de tutoría debe tener una duración mínima de 30 minutos.';
+                } else if (lugar.length < 3 || lugar.length > 100) {
+                    mensaje = 'El salón o lugar debe tener entre 3 y 100 caracteres (sin contar espacios al inicio o final).';
+                }
+
+                if (mensaje) {
+                    e.preventDefault();
+                    if (alerta) {
+                        alerta.textContent = mensaje;
+                        alerta.classList.remove('d-none');
+                    }
+                } else if (alerta) {
+                    alerta.classList.add('d-none');
+                }
+            });
+        });
 
         // Validación de cantidad de materias (1 a 5)
         var checkboxesMaterias = document.querySelectorAll('input[name="MateriasSeleccionadasIds"]');

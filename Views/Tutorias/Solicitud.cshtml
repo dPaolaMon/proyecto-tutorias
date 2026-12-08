@@ -149,7 +149,7 @@
                 </a>
             </div>
         }
-        else if (Model.PuedeSolicitar)
+        else if (Model.PuedeSolicitar && Model.UltimoEstado != EstadoSolicitud.Rechazada)
         {
             <!-- Tarjeta de Solicitud con Doble Verificación -->
             <div class="card border-0 shadow-sm rounded-3">
@@ -174,7 +174,7 @@
     </div>
 </div>
 
-@if (Model.PuedeSolicitar || Model.UltimoEstado == EstadoSolicitud.Rechazada)
+@if (Model.PuedeSolicitar)
 {
     <!-- Modal de Doble Verificación -->
     <div class="modal fade" id="modalConfirmarSolicitud" tabindex="-1" aria-labelledby="modalConfirmarLabel" aria-hidden="true">

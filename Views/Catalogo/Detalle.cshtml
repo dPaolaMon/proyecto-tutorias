@@ -1,5 +1,6 @@
 @model tutorias.Models.ViewModels.TutorDetalleViewModel
 @using tutorias.Models
+@using tutorias.Helpers
 @{
     ViewData["Title"] = $"Tutor {Model.NombreCompleto}";
     var diasSemana = new[]
@@ -121,7 +122,7 @@
                                     {
                                         <div class="col-12 col-md-6 col-lg-4">
                                             <div class="card border rounded-3 p-3 bg-light h-100 shadow-none">
-                                                <h6 class="fw-bold text-ipn-guinda mb-2 border-bottom pb-1">@dia</h6>
+                                                <h6 class="fw-bold text-ipn-guinda mb-2 border-bottom pb-1">@dia.ObtenerNombre()</h6>
                                                 <div class="d-flex flex-column gap-2">
                                                     @foreach (var h in itemsDia)
                                                     {

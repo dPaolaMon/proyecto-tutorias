@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using tutorias.Data;
+using tutorias.Helpers;
 using tutorias.Models;
 using tutorias.Models.ViewModels;
 
@@ -334,7 +335,7 @@ namespace tutorias.Services
 
             if (solapado)
             {
-                return (false, $"El horario seleccionado se cruza con otro existente el día {dia}.");
+                return (false, $"El horario seleccionado se cruza con otro existente el día {dia.ObtenerNombre()}.");
             }
 
             TutorHorario? anterior = null;

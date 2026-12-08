@@ -120,15 +120,21 @@ namespace tutorias.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ToggleVisibilidad(bool esPublico)
+        public async Task<IActionResult> ToggleVisibilidad(bool? esPublico)
         {
+            if (!ModelState.IsValid || !esPublico.HasValue)
+            {
+                TempData["ErrorMessage"] = "Valor de visibilidad inválido.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var userId = _userManager.GetUserId(User);
             if (string.IsNullOrEmpty(userId)) return Challenge();
 
-            var (success, error) = await _tutorPerfilService.CambiarVisibilidadAsync(userId, esPublico);
+            var (success, error) = await _tutorPerfilService.CambiarVisibilidadAsync(userId, esPublico.Value);
             if (success)
             {
-                TempData["SuccessMessage"] = esPublico
+                TempData["SuccessMessage"] = esPublico.Value
                     ? "Tu perfil ahora es público y visible en el Catálogo de Tutorías."
                     : "Tu perfil ha sido despublicado y se encuentra oculto en el Catálogo.";
             }
