@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using tutorias.Data;
+using tutorias.Helpers;
 using tutorias.Models;
 using tutorias.Models.ViewModels;
 
@@ -7,6 +8,8 @@ namespace tutorias.Services
 {
     public class CatalogoService : ICatalogoService
     {
+        private const int MaxBusquedaLength = 120;
+        private const string CollationCiAi = "Latin1_General_CI_AI";
         private readonly ApplicationDbContext _context;
 
         public CatalogoService(ApplicationDbContext context)
@@ -87,23 +90,39 @@ namespace tutorias.Services
                     p.MateriasImpartidas.Any(tm => tm.MateriaId == materiaId.Value));
             }
 
-            // Filtro por búsqueda de texto (nombre, materia o salón)
+            // Filtro por búsqueda de texto (nombre completo, tokens, materia o salón; insensible a acentos)
+            string? busquedaNormalizada = null;
             if (!string.IsNullOrWhiteSpace(busqueda))
             {
-                var term = busqueda.Trim().ToLower();
-                queryTutores = queryTutores.Where(p =>
-                    p.User!.Nombre.ToLower().Contains(term) ||
-                    p.User.ApellidoPaterno.ToLower().Contains(term) ||
-                    p.User.ApellidoMaterno.ToLower().Contains(term) ||
-                    p.MateriasImpartidas.Any(tm => tm.Materia != null && (
-                        tm.Materia.Nombre.ToLower().Contains(term) ||
-                        tm.Materia.Clave.ToLower().Contains(term))) ||
-                    p.Horarios.Any(h => h.Activo && h.Lugar.ToLower().Contains(term)));
+                var limpia = AccountValidationHelper.NormalizarEspacios(busqueda);
+                if (limpia.Length > MaxBusquedaLength)
+                {
+                    limpia = limpia.Substring(0, MaxBusquedaLength).TrimEnd();
+                }
+                busquedaNormalizada = limpia;
+
+                var tokens = limpia.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray();
+                foreach (var token in tokens)
+                {
+                    var pattern = $"%{token}%";
+                    queryTutores = queryTutores.Where(p =>
+                        EF.Functions.Like(EF.Functions.Collate(p.User!.Nombre + " " + p.User.ApellidoPaterno + " " + p.User.ApellidoMaterno, CollationCiAi), pattern) ||
+                        p.MateriasImpartidas.Any(tm => tm.Materia != null && (
+                            EF.Functions.Like(EF.Functions.Collate(tm.Materia.Nombre, CollationCiAi), pattern) ||
+                            EF.Functions.Like(EF.Functions.Collate(tm.Materia.Clave, CollationCiAi), pattern))) ||
+                        p.Horarios.Any(h => h.Activo && EF.Functions.Like(EF.Functions.Collate(h.Lugar, CollationCiAi), pattern)));
+                }
             }
+
+            int totalResultados = await queryTutores.CountAsync();
+            int totalPaginas = Math.Max(1, (int)Math.Ceiling((double)totalResultados / tamanoPagina));
+            pagina = Math.Clamp(pagina, 1, totalPaginas);
 
             var tutoresDb = await queryTutores
                 .OrderByDescending(p => p.ReputacionPromedio)
                 .ThenBy(p => p.User!.Nombre)
+                .Skip((pagina - 1) * tamanoPagina)
+                .Take(tamanoPagina)
                 .ToListAsync();
 
             foreach (var p in tutoresDb)
@@ -136,23 +155,15 @@ namespace tutorias.Services
                 });
             }
 
-            int totalResultados = tutoresList.Count;
-
-            // Paginación sobre tutores
-            var tutoresPaginados = tutoresList
-                .Skip((pagina - 1) * tamanoPagina)
-                .Take(tamanoPagina)
-                .ToList();
-
             return new CatalogoFiltrosViewModel
             {
-                Busqueda = busqueda,
+                Busqueda = busquedaNormalizada,
                 MateriaId = materiaId,
                 CarreraId = carreraId,
                 Modalidad = modalidad,
                 CarrerasDisponibles = carreras,
                 MateriasDisponibles = materias,
-                Tutores = tutoresPaginados,
+                Tutores = tutoresList,
                 TotalResultados = totalResultados,
                 PaginaActual = pagina,
                 TamanoPagina = tamanoPagina
