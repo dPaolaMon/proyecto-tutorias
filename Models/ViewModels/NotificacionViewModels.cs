@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using tutorias.Helpers;
 
 namespace tutorias.Models.ViewModels
 {
@@ -31,6 +33,7 @@ namespace tutorias.Models.ViewModels
         public string Titulo { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El mensaje de la notificación es obligatorio.")]
+        [ModelBinder(BinderType = typeof(NormalizarSaltosLineaModelBinder))]
         [StringLength(1000, ErrorMessage = "El mensaje no puede exceder 1000 caracteres.")]
         public string Mensaje { get; set; } = string.Empty;
 

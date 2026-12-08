@@ -187,27 +187,74 @@ namespace tutorias.Services
             }
             else
             {
+                var carrerasDb = await _context.Carreras
+                    .OrderBy(c => c.Nombre)
+                    .Select(c => new { c.Id, c.Nombre })
+                    .ToListAsync();
+
+                int? carreraValidaId = filtroCarreraId.HasValue && carrerasDb.Any(c => c.Id == filtroCarreraId.Value)
+                    ? filtroCarreraId.Value
+                    : null;
+
+                string? rolNormalizado = null;
+                if (!string.IsNullOrWhiteSpace(filtroRol))
+                {
+                    var rolLimpio = filtroRol.Trim();
+                    if (rolLimpio.Equals("Alumnos", StringComparison.OrdinalIgnoreCase))
+                    {
+                        rolNormalizado = "Alumnos";
+                    }
+                    else if (rolLimpio.Equals("Tutores", StringComparison.OrdinalIgnoreCase))
+                    {
+                        rolNormalizado = "Tutores";
+                    }
+                    else if (rolLimpio.Equals("Docentes", StringComparison.OrdinalIgnoreCase))
+                    {
+                        rolNormalizado = "Docentes";
+                    }
+                }
+
+                vm.FiltroRol = rolNormalizado;
+                vm.FiltroCarreraId = carreraValidaId;
+
                 // Coordinación puede seleccionar cualquier usuario con filtros opcionales
                 var query = _context.Users
                     .Include(u => u.Carrera)
                     .Where(u => u.Activo && u.Id != emisorId);
 
-                if (filtroRol == "Alumnos")
+                if (rolNormalizado == "Alumnos")
                 {
-                    query = query.Where(u => u.TipoTutor == TipoTutor.Ninguno);
+                    var alumnoRoleId = await _context.Roles
+                        .Where(r => r.Name == "Alumno")
+                        .Select(r => r.Id)
+                        .FirstOrDefaultAsync();
+
+                    var rolesExcluidosIds = await _context.Roles
+                        .Where(r => r.Name == "Docente" || r.Name == "Coordinador")
+                        .Select(r => r.Id)
+                        .ToListAsync();
+
+                    if (!string.IsNullOrEmpty(alumnoRoleId))
+                    {
+                        query = query.Where(u => _context.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId == alumnoRoleId));
+                    }
+                    if (rolesExcluidosIds.Count > 0)
+                    {
+                        query = query.Where(u => !_context.UserRoles.Any(ur => ur.UserId == u.Id && rolesExcluidosIds.Contains(ur.RoleId)));
+                    }
                 }
-                else if (filtroRol == "Tutores")
+                else if (rolNormalizado == "Tutores")
                 {
                     query = query.Where(u => u.TipoTutor == TipoTutor.DocenteTutor || u.TipoTutor == TipoTutor.AlumnoTutor);
                 }
-                else if (filtroRol == "Docentes")
+                else if (rolNormalizado == "Docentes")
                 {
                     query = query.Where(u => u.TipoTutor == TipoTutor.DocenteTutor);
                 }
 
-                if (filtroCarreraId.HasValue && filtroCarreraId.Value > 0)
+                if (carreraValidaId.HasValue)
                 {
-                    query = query.Where(u => u.CarreraId == filtroCarreraId.Value);
+                    query = query.Where(u => u.CarreraId == carreraValidaId.Value);
                 }
 
                 vm.DestinatariosDisponibles = await query
@@ -219,14 +266,13 @@ namespace tutorias.Services
                     })
                     .ToListAsync();
 
-                vm.CarrerasDisponibles = await _context.Carreras
-                    .OrderBy(c => c.Nombre)
+                vm.CarrerasDisponibles = carrerasDb
                     .Select(c => new SelectListItem
                     {
                         Value = c.Id.ToString(),
                         Text = c.Nombre
                     })
-                    .ToListAsync();
+                    .ToList();
 
                 vm.CarrerasDisponibles.Insert(0, new SelectListItem { Value = "", Text = "-- Todas las carreras --" });
             }
@@ -234,34 +280,50 @@ namespace tutorias.Services
             return vm;
         }
 
-        public async Task<(bool Success, string? ErrorMessage)> EnviarNotificacionAsync(
+        public async Task<(bool Success, int TotalEnviados, string? ErrorMessage)> EnviarNotificacionAsync(
             string emisorId,
             bool esCoordinador,
             CrearNotificacionViewModel model)
         {
             if (model.DestinatariosIds == null || !model.DestinatariosIds.Any())
             {
-                return (false, "Debes seleccionar al menos un destinatario para enviar la notificación.");
+                return (false, 0, "Debes seleccionar al menos un destinatario para enviar la notificación.");
             }
 
             if (string.IsNullOrWhiteSpace(model.Titulo))
             {
-                return (false, "El título de la notificación no puede estar vacío.");
+                return (false, 0, "El título de la notificación no puede estar vacío.");
             }
 
-            if (string.IsNullOrWhiteSpace(model.Mensaje))
+            var mensajeLimpio = (model.Mensaje ?? string.Empty).Replace("\r\n", "\n").Replace("\r", "\n").Trim();
+            if (string.IsNullOrWhiteSpace(mensajeLimpio))
             {
-                return (false, "El mensaje de la notificación no puede estar vacío.");
+                return (false, 0, "El mensaje de la notificación no puede estar vacío.");
+            }
+            if (mensajeLimpio.Length > 1000)
+            {
+                return (false, 0, "El mensaje no puede exceder 1000 caracteres.");
             }
 
             var idsLimpios = model.DestinatariosIds
                 .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Select(id => id.Trim())
                 .Distinct()
                 .ToList();
 
             if (!idsLimpios.Any())
             {
-                return (false, "No se seleccionaron destinatarios válidos.");
+                return (false, 0, "No se seleccionaron destinatarios válidos.");
+            }
+
+            var usuariosValidos = await _context.Users
+                .Where(u => idsLimpios.Contains(u.Id) && u.Activo && u.Id != emisorId)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            if (usuariosValidos.Count != idsLimpios.Count)
+            {
+                return (false, 0, "Uno o más destinatarios seleccionados no existen o no se encuentran activos.");
             }
 
             if (!esCoordinador)
@@ -276,7 +338,7 @@ namespace tutorias.Services
                 var invalidos = idsLimpios.Except(permitidos).ToList();
                 if (invalidos.Any())
                 {
-                    return (false, "No tienes autorización para enviar notificaciones a alumnos que no han asistido a tus tutorías.");
+                    return (false, 0, "No tienes autorización para enviar notificaciones a alumnos que no han asistido a tus tutorías.");
                 }
             }
 
@@ -288,7 +350,7 @@ namespace tutorias.Services
                     UserId = destId,
                     EmisorId = emisorId,
                     Titulo = model.Titulo.Trim(),
-                    Mensaje = model.Mensaje.Trim(),
+                    Mensaje = mensajeLimpio,
                     FechaEnvio = ahoraUtc,
                     Leida = false
                 };
@@ -296,7 +358,7 @@ namespace tutorias.Services
             }
 
             await _context.SaveChangesAsync();
-            return (true, null);
+            return (true, idsLimpios.Count, null);
         }
     }
 }

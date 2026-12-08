@@ -82,7 +82,7 @@ namespace tutorias.Controllers
                 return View(model);
             }
 
-            var (success, error) = await _notificacionService.EnviarNotificacionAsync(userId, esCoordinador, model);
+            var (success, totalEnviados, error) = await _notificacionService.EnviarNotificacionAsync(userId, esCoordinador, model);
             if (!success)
             {
                 ModelState.AddModelError(string.Empty, error ?? "Error al enviar la notificación.");
@@ -93,7 +93,7 @@ namespace tutorias.Controllers
                 return View(model);
             }
 
-            TempData["SuccessMessage"] = $"Notificación enviada exitosamente a {model.DestinatariosIds.Count} destinatario(s).";
+            TempData["SuccessMessage"] = $"Notificación enviada exitosamente a {totalEnviados} destinatario(s).";
             return RedirectToAction(nameof(Enviar));
         }
     }
