@@ -121,10 +121,15 @@ namespace tutorias.Controllers
         [Authorize(Roles = "Alumno")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Confirmar(int asistenciaId)
+        public async Task<IActionResult> Confirmar(int? asistenciaId)
         {
-            if (asistenciaId <= 0) return BadRequest();
-            var (success, error) = await _asistenciaService.ConfirmarAsistenciaAsync(asistenciaId, GetCurrentUserId());
+            if (!ModelState.IsValid || !asistenciaId.HasValue || asistenciaId.Value <= 0)
+            {
+                TempData["ErrorMessage"] = "El identificador de asistencia no es válido.";
+                return RedirectToAction(nameof(MisAsistencias));
+            }
+
+            var (success, error) = await _asistenciaService.ConfirmarAsistenciaAsync(asistenciaId.Value, GetCurrentUserId());
             TempData[success ? "SuccessMessage" : "ErrorMessage"] = success
                 ? "Asistencia confirmada exitosamente. Tu registro ha sido validado."
                 : (error ?? "Error al confirmar la asistencia.");
@@ -135,10 +140,15 @@ namespace tutorias.Controllers
         [Authorize(Roles = "Alumno")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Rechazar(int asistenciaId)
+        public async Task<IActionResult> Rechazar(int? asistenciaId)
         {
-            if (asistenciaId <= 0) return BadRequest();
-            var (success, error) = await _asistenciaService.RechazarAsistenciaAsync(asistenciaId, GetCurrentUserId());
+            if (!ModelState.IsValid || !asistenciaId.HasValue || asistenciaId.Value <= 0)
+            {
+                TempData["ErrorMessage"] = "El identificador de asistencia no es válido.";
+                return RedirectToAction(nameof(MisAsistencias));
+            }
+
+            var (success, error) = await _asistenciaService.RechazarAsistenciaAsync(asistenciaId.Value, GetCurrentUserId());
             TempData[success ? "WarningMessage" : "ErrorMessage"] = success
                 ? "Has indicado que no asististe a esta sesión. El registro pendiente fue descartado."
                 : (error ?? "Error al procesar el rechazo de asistencia.");
@@ -149,14 +159,24 @@ namespace tutorias.Controllers
         [Authorize(Roles = "Alumno")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Calificar(int asistenciaId, int calificacion)
+        public async Task<IActionResult> Calificar(int? asistenciaId, int? calificacion)
         {
-            if (asistenciaId <= 0 || calificacion < 0 || calificacion > 5)
+            if (!ModelState.IsValid || !asistenciaId.HasValue || asistenciaId.Value <= 0 || !calificacion.HasValue || calificacion.Value < 0 || calificacion.Value > 5)
             {
-                return BadRequest("Parámetros de calificación inválidos.");
+                var mensajeError = !asistenciaId.HasValue || asistenciaId.Value <= 0
+                    ? "El identificador de asistencia no es válido."
+                    : "La calificación debe ser un número entero entre 0 y 5 estrellas.";
+
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return BadRequest(new { success = false, error = mensajeError });
+                }
+
+                TempData["ErrorMessage"] = mensajeError;
+                return RedirectToAction(nameof(MisAsistencias));
             }
 
-            var (success, error) = await _asistenciaService.CalificarAsistenciaAsync(asistenciaId, GetCurrentUserId(), calificacion);
+            var (success, error) = await _asistenciaService.CalificarAsistenciaAsync(asistenciaId.Value, GetCurrentUserId(), calificacion.Value);
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 return Json(new { success, error });

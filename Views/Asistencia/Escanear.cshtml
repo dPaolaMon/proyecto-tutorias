@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Escanear Codigo QR de Asistencia";
+    ViewData["Title"] = "Escanear Código QR de Asistencia";
 }
 
 <div class="container py-4 mb-5" style="max-width: 600px;">
@@ -8,9 +8,9 @@
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
         <div class="py-4 px-4 text-white bg-ipn-guinda d-flex justify-content-between align-items-center">
             <div>
-                <h1 class="h4 fw-bold mb-1">Escanear Codigo QR</h1>
+                <h1 class="h4 fw-bold mb-1">Escanear Código QR</h1>
                 <p class="mb-0 text-white-50 small">
-                    Registra tu asistencia presencial apuntando la camara al codigo QR del tutor.
+                    Registra tu asistencia presencial apuntando la cámara al código QR del tutor.
                 </p>
             </div>
             <a asp-action="MisAsistencias" class="btn btn-outline-light btn-sm fw-semibold">
@@ -27,18 +27,18 @@
                 <div id="reader" style="width: 100%;"></div>
                 <div id="cargandoCamara" class="py-5 text-muted small">
                     <div class="spinner-border spinner-border-sm text-secondary mb-2" role="status"></div>
-                    <div>Iniciando lector de camara...</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">Asegurate de conceder permisos de acceso a la camara.</div>
+                    <div>Iniciando lector de cámara...</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Asegúrate de conceder permisos de acceso a la cámara.</div>
                 </div>
             </div>
 
             <div id="mensajeEstado" class="small text-muted mb-3">
-                Apunta la camara hacia el codigo QR proyectado por el tutor en el salon.
+                Apunta la cámara hacia el código QR proyectado por el tutor en el salón.
             </div>
 
             <div class="d-flex justify-content-center gap-2">
                 <button type="button" class="btn btn-outline-secondary btn-sm" id="btnCambiarCamara">
-                    Cambiar Camara
+                    Cambiar Cámara
                 </button>
             </div>
 
@@ -48,9 +48,9 @@
     <!-- Opción Alternativa: Ingresar Token Manualmente -->
     <div class="card border-0 shadow-sm rounded-4 bg-light">
         <div class="card-body p-4">
-            <h6 class="fw-bold text-dark mb-2 fs-6">O ingresa el codigo del token directamente</h6>
+            <h6 class="fw-bold text-dark mb-2 fs-6">O ingresa el código del token directamente</h6>
             <p class="text-muted small mb-3">
-                Si tu dispositivo no cuenta con camara o presenta problemas para enfocar, puedes ingresar el token del codigo QR proyectado.
+                Si tu dispositivo no cuenta con cámara o presenta problemas para enfocar, puedes ingresar el token del código QR proyectado.
             </p>
             <form asp-action="ValidarQr" method="get" id="formTokenManual" novalidate>
                 <div class="input-group">
@@ -139,7 +139,7 @@
             }
 
             if (typeof Html5Qrcode === 'undefined') {
-                if (cargandoEl) cargandoEl.innerHTML = '<span class="text-danger small">No fue posible cargar el modulo de camara. Utiliza la opcion de token manual inferior.</span>';
+                if (cargandoEl) cargandoEl.innerHTML = '<span class="text-danger small">No fue posible cargar el módulo de cámara. Utiliza la opción de token manual inferior.</span>';
                 return;
             }
 
@@ -197,10 +197,10 @@
                     camaraIndex = camaraTrasera ? devices.indexOf(camaraTrasera) : 0;
                     iniciarCamara(devices[camaraIndex].id);
                 } else {
-                    if (cargandoEl) cargandoEl.innerHTML = '<span class="text-muted small">No se detectaron camaras en este dispositivo. Puedes ingresar el codigo manualmente abajo.</span>';
+                    if (cargandoEl) cargandoEl.innerHTML = '<span class="text-muted small">No se detectaron cámaras en este dispositivo. Puedes ingresar el código manualmente abajo.</span>';
                 }
             }).catch(err => {
-                if (cargandoEl) cargandoEl.innerHTML = '<span class="text-muted small">No se pudo acceder a la camara. Verifica los permisos del navegador o ingresa el token manualmente.</span>';
+                if (cargandoEl) cargandoEl.innerHTML = '<span class="text-muted small">No se pudo acceder a la cámara. Verifica los permisos del navegador o ingresa el token manualmente.</span>';
             });
 
             function iniciarCamara(cameraId) {
@@ -218,7 +218,7 @@
                 ).then(() => {
                     if (cargandoEl) cargandoEl.classList.add('d-none');
                 }).catch(err => {
-                    if (cargandoEl) cargandoEl.innerHTML = '<span class="text-danger small">Error iniciando la camara. Verifica los permisos de tu navegador.</span>';
+                    if (cargandoEl) cargandoEl.innerHTML = '<span class="text-danger small">Error iniciando la cámara. Verifica los permisos de tu navegador.</span>';
                 });
             }
 

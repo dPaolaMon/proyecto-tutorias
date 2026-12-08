@@ -1,6 +1,6 @@
 @model tutorias.Models.ViewModels.SesionQrDetalleViewModel
 @{
-    ViewData["Title"] = "Codigo QR para Asistencia Presencial";
+    ViewData["Title"] = "Código QR para Asistencia Presencial";
 }
 
 <div class="container-fluid px-0 mb-5">
@@ -9,10 +9,10 @@
     <div class="card border-0 shadow-sm rounded-3 overflow-hidden mb-4">
         <div class="py-4 px-4 text-white bg-ipn-guinda d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
-                <span class="badge bg-white text-ipn-guinda fw-bold mb-2">Validacion Presencial Dinamica</span>
-                <h1 class="h3 fw-bold mb-1">Codigo QR de Asistencia</h1>
+                <span class="badge bg-white text-ipn-guinda fw-bold mb-2">Validación Presencial Dinámica</span>
+                <h1 class="h3 fw-bold mb-1">Código QR de Asistencia</h1>
                 <p class="mb-0 text-white-50 small">
-                    Proyecta este codigo en pantalla para que los alumnos tutorados registren su asistencia directamente.
+                    Proyecta este código en pantalla para que los alumnos tutorados registren su asistencia directamente.
                 </p>
             </div>
             <div class="d-flex gap-2">
@@ -43,20 +43,20 @@
                     <!-- Contenedor del Código QR -->
                     <div class="p-3 bg-light rounded-4 shadow-sm border my-2 position-relative" style="max-width: 380px; width: 100%;">
                         <img id="qrImage" src="data:image/png;base64,@Model.QrBase64"
-                             alt="Codigo QR de Asistencia" class="img-fluid rounded-3" style="width: 100%; height: auto;" />
+                             alt="Código QR de Asistencia" class="img-fluid rounded-3" style="width: 100%; height: auto;" />
                     </div>
 
                     <!-- Temporizador de 20 minutos con Cuenta Regresiva -->
                     <div class="w-100 my-3" style="max-width: 420px;">
                         <div class="d-flex justify-content-between align-items-center mb-1 small">
-                            <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Vigencia del Codigo</span>
+                            <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Vigencia del Código</span>
                             <span id="countdownTexto" class="fw-bold text-dark fs-5">20:00</span>
                         </div>
                         <div class="progress" style="height: 8px;">
                             <div id="countdownBar" class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                         <div class="text-muted small mt-2">
-                            Al expirar la cuenta regresiva, el codigo se renovara automaticamente para evitar asistencias extemporaneas.
+                            Al expirar la cuenta regresiva, el código se renovará automáticamente para evitar asistencias extemporáneas.
                         </div>
                     </div>
 
@@ -84,7 +84,7 @@
                 <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
                     <div>
                         <h5 class="fw-bold text-dark mb-0 fs-6">Alumnos Registrados en Vivo</h5>
-                        <span class="text-muted small">Actualizacion automatica al escanear</span>
+                        <span class="text-muted small">Actualización automática al escanear</span>
                     </div>
                     <span id="contadorAsistencias" class="badge bg-ipn-guinda px-2 py-1 fs-6">@Model.Asistencias.Count</span>
                 </div>
@@ -94,7 +94,7 @@
                         {
                             <div id="asistenciasVacio" class="text-center py-5 text-muted small px-3">
                                 <p class="mb-1 fw-bold">Esperando escaneos...</p>
-                                <span>Los alumnos que escaneen el codigo QR apareceran aqui inmediatamente con su asistencia confirmada.</span>
+                                <span>Los alumnos que escaneen el código QR aparecerán aquí inmediatamente con su asistencia confirmada.</span>
                             </div>
                         }
                         else
@@ -134,7 +134,7 @@
                     </div>
                 </div>
                 <div class="card-footer bg-light border-top p-3 text-center text-muted small">
-                    Asistencias presenciales registradas y acreditadas directamente sin doble validacion.
+                    Asistencias presenciales registradas y acreditadas directamente sin doble validación.
                 </div>
             </div>
         </div>

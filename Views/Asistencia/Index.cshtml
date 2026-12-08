@@ -20,7 +20,7 @@
                     <span class="text-white fw-bold">Fecha y Hora:</span> @Model.DiaActualNombre, @Model.HoraActualTexto hrs
                     @if (tutorias.Helpers.TimeHelper.EstaSimulandoHora)
                     {
-                        <span class="badge bg-warning text-dark ms-1">Simulacion Activa</span>
+                        <span class="badge bg-warning text-dark ms-1">Simulación Activa</span>
                     }
                 </div>
                 <div>
@@ -52,7 +52,7 @@
                             @(horario.MateriaNombre ?? "Materia a impartir en esta sesión")
                         </h4>
                         <div class="text-secondary small">
-                            <span><strong>Ubicacion asignada:</strong> @horario.Lugar</span>
+                            <span><strong>Ubicación asignada:</strong> @horario.Lugar</span>
                         </div>
                     </div>
                     <div class="col-12 col-md-4 text-md-end d-flex flex-column align-items-md-end gap-2">
@@ -61,20 +61,20 @@
                             <span class="fw-bold text-ipn-guinda">@Model.AsistenciasDeHoy.Count</span>
                             @if (Model.EsDocente)
                             {
-                                <span class="small text-muted">/ 10 max</span>
+                                <span class="small text-muted">/ 10 máx.</span>
                             }
                         </div>
                         <div>
                             @if (horario.RequiereSeleccionMateria && Model.MateriasImpartidas.Count > 1)
                             {
                                 <button type="button" class="btn btn-ipn-guinda btn-sm fw-bold px-3 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalElegirMateriaQr">
-                                    <i class="bi bi-qr-code me-1"></i> Proyectar Codigo QR
+                                    <i class="bi bi-qr-code me-1"></i> Proyectar Código QR
                                 </button>
                             }
                             else
                             {
                                 <a asp-action="GenerarQr" asp-route-materiaId="@horario.MateriaId" class="btn btn-ipn-guinda btn-sm fw-bold px-3 py-2 shadow-sm">
-                                    <i class="bi bi-qr-code me-1"></i> Proyectar Codigo QR
+                                    <i class="bi bi-qr-code me-1"></i> Proyectar Código QR
                                 </a>
                             }
                         </div>
@@ -90,7 +90,7 @@
                     <div class="card-header bg-white border-bottom p-3">
                         <h5 class="fw-bold text-dark mb-1 fs-6">Buscar Alumno para Registrar Asistencia</h5>
                         <p class="text-muted small mb-0">
-                            Ingresa el numero de boleta o nombre del alumno para localizarlo y enviar la solicitud de confirmacion.
+                            Ingresa el número de boleta o nombre del alumno para localizarlo y enviar la solicitud de confirmación.
                         </p>
                     </div>
                     <div class="card-body p-4">
@@ -125,7 +125,7 @@
                                             <th>Alumno</th>
                                             <th>Boleta</th>
                                             <th>Carrera</th>
-                                            <th class="text-end">Accion</th>
+                                            <th class="text-end">Acción</th>
                                         </tr>
                                     </thead>
                                     <tbody id="tablaResultadosBody" class="small">
@@ -143,7 +143,7 @@
                     <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
                         <div>
                             <h5 class="fw-bold text-dark mb-0 fs-6">Asistencias de Hoy</h5>
-                            <span class="text-muted small">Alumnos atendidos en esta sesion</span>
+                            <span class="text-muted small">Alumnos atendidos en esta sesión</span>
                         </div>
                         <span class="badge bg-light text-secondary border">@Model.AsistenciasDeHoy.Count</span>
                     </div>
@@ -151,7 +151,7 @@
                         @if (!Model.AsistenciasDeHoy.Any())
                         {
                             <div class="text-center py-5 text-muted small px-3">
-                                <p class="mb-0">Aun no has solicitado asistencias en este horario de atencion.</p>
+                                <p class="mb-0">Aún no has solicitado asistencias en este horario de atención.</p>
                                 <span class="text-muted">Utiliza el buscador de la izquierda para registrar alumnos.</span>
                             </div>
                         }
@@ -221,10 +221,10 @@
 
                             <!-- Datos de la Tutoría en Curso -->
                             <div class="mb-3">
-                                <label class="form-label fw-bold small text-secondary text-uppercase mb-1">Datos de la Tutoria en Curso</label>
+                                <label class="form-label fw-bold small text-secondary text-uppercase mb-1">Datos de la Tutoría en Curso</label>
                                 <div class="small">
                                     <div><strong>Horario:</strong> @horario.DiaSemanaNombre de @horario.HorarioTexto</div>
-                                    <div><strong>Lugar / Salon:</strong> @horario.Lugar</div>
+                                    <div><strong>Lugar / Salón:</strong> @horario.Lugar</div>
                                 </div>
                             </div>
 
@@ -243,7 +243,7 @@
                                         }
                                     </select>
                                     <div class="form-text small">
-                                        Tu horario permite impartir cualquiera de tus materias registradas. Selecciona la correspondiente a esta sesion.
+                                        Tu horario permite impartir cualquiera de tus materias registradas. Selecciona la correspondiente a esta sesión.
                                     </div>
                                 </div>
                             }
@@ -257,7 +257,7 @@
                             }
 
                             <div class="alert alert-secondary small mb-0">
-                                <strong>Nota institucional:</strong> Al confirmar, se creara el registro y el alumno tutorado recibira una solicitud en su perfil para validar su asistencia presencial.
+                                <strong>Nota institucional:</strong> Al confirmar, se creará el registro y el alumno tutorado recibirá una solicitud en su perfil para validar su asistencia presencial.
                             </div>
                         </div>
                         <div class="modal-footer bg-light">
@@ -278,12 +278,12 @@
                     <div class="modal-content border-0 shadow">
                         <form asp-action="GenerarQr" method="get">
                             <div class="modal-header bg-ipn-guinda text-white">
-                                <h5 class="modal-title fs-6 fw-bold" id="modalQrLabel">Seleccionar Materia para el Codigo QR</h5>
+                                <h5 class="modal-title fs-6 fw-bold" id="modalQrLabel">Seleccionar Materia para el Código QR</h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                             </div>
                             <div class="modal-body p-4">
                                 <p class="text-muted small mb-3">
-                                    Tu horario de tutoria permite impartir varias materias. Selecciona la materia para la cual deseas proyectar el codigo QR de asistencia:
+                                    Tu horario de tutoría permite impartir varias materias. Selecciona la materia para la cual deseas proyectar el código QR de asistencia:
                                 </p>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold small text-dark">Materia Impartida:</label>
@@ -298,7 +298,7 @@
                             <div class="modal-footer bg-light">
                                 <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
                                 <button type="submit" class="btn btn-ipn-guinda btn-sm fw-bold px-3">
-                                    Proyectar Codigo QR
+                                    Proyectar Código QR
                                 </button>
                             </div>
                         </form>
@@ -315,12 +315,12 @@
                 <div class="mb-3 text-secondary">
                     <i class="bi bi-clock-history" style="font-size: 3rem;"></i>
                 </div>
-                <h4 class="fw-bold text-dark mb-2">Fuera del Horario de Tutoria</h4>
+                <h4 class="fw-bold text-dark mb-2">Fuera del Horario de Tutoría</h4>
                 <p class="text-muted mx-auto mb-4" style="max-width: 600px;">
-                    Actualmente no tienes ningun horario de tutoria en curso.
+                    Actualmente no tienes ningún horario de tutoría en curso.
                 </p>
-                <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-dark btn-sm fw-semibold">
-                    Ver mis horarios en mi perfil
+                <a asp-controller="TutorPerfil" asp-action="Index" class="btn btn-outline-dark btn-sm fw-semibold">
+                    Gestionar mis horarios de tutoría
                 </a>
             </div>
         </div>
@@ -328,13 +328,13 @@
         <!-- Tabla Informativa de Horarios Registrados -->
         <div class="card border-0 shadow-sm rounded-3">
             <div class="card-header bg-white border-bottom p-3">
-                <h5 class="fw-bold text-dark mb-0 fs-6">Tus Horarios Oficiales de Tutoria Registrados</h5>
+                <h5 class="fw-bold text-dark mb-0 fs-6">Tus Horarios Oficiales de Tutoría Registrados</h5>
             </div>
             <div class="card-body p-0">
                 @if (!Model.HorariosRegistrados.Any())
                 {
                     <div class="text-center py-4 text-muted small px-3">
-                        No tienes horarios de tutoria registrados actualmente. Registra tus horarios desde tu perfil academico.
+                        No tienes horarios de tutoría registrados actualmente. Registra tus horarios desde tu perfil académico.
                     </div>
                 }
                 else
@@ -343,9 +343,9 @@
                         <table class="table table-hover align-middle mb-0 small">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Dia</th>
+                                    <th>Día</th>
                                     <th>Horario</th>
-                                    <th>Lugar / Salon</th>
+                                    <th>Lugar / Salón</th>
                                     <th>Materia</th>
                                     <th>Estado</th>
                                 </tr>
