@@ -29,14 +29,15 @@ namespace tutorias.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Detalle(int id)
+        public async Task<IActionResult> Detalle(int? id)
         {
-            if (id <= 0)
+            if (!ModelState.IsValid || !id.HasValue || id.Value <= 0)
             {
+                TempData["ErrorMessage"] = "El identificador del tutor no es válido.";
                 return RedirectToAction(nameof(Index));
             }
 
-            var vm = await _catalogoService.GetTutorDetalleAsync(id);
+            var vm = await _catalogoService.GetTutorDetalleAsync(id.Value);
             if (vm == null)
             {
                 TempData["ErrorMessage"] = "El perfil del tutor no se encuentra disponible o no está publicado actualmente.";

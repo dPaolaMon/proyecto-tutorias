@@ -10,6 +10,7 @@ namespace tutorias.Models.ViewModels
         public int? MateriaId { get; set; }
         public int? CarreraId { get; set; }
         public string? Modalidad { get; set; } // "Pares", "Docente" o null
+        public string? MensajeAdvertencia { get; set; }
 
         public List<CarreraFiltroItemViewModel> CarrerasDisponibles { get; set; } = new();
         public List<MateriaItemViewModel> MateriasDisponibles { get; set; } = new();

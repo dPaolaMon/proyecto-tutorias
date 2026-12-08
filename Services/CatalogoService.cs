@@ -28,7 +28,8 @@ namespace tutorias.Services
             if (pagina < 1) pagina = 1;
             if (tamanoPagina < 1) tamanoPagina = 12;
 
-            // 1. Obtener carreras y materias para los filtros
+            // 1. Obtener carreras y validar carreraId
+            var advertencias = new List<string>();
             var carreras = await _context.Carreras
                 .OrderBy(c => c.Nombre)
                 .Select(c => new CarreraFiltroItemViewModel
@@ -39,8 +40,27 @@ namespace tutorias.Services
                 })
                 .ToListAsync();
 
-            var materias = await _context.Materias
+            int? carreraIdValida = carreraId.HasValue && carreras.Any(c => c.Id == carreraId.Value)
+                ? carreraId.Value
+                : null;
+            if (carreraId.HasValue && !carreraIdValida.HasValue)
+            {
+                advertencias.Add("La carrera seleccionada no es válida; se muestran todos los programas académicos.");
+            }
+
+            // 2. Obtener materias (filtradas por carrera si se seleccionó una) y validar materiaId
+            var materiasQuery = _context.Materias
+                .Include(m => m.Carrera)
+                .AsQueryable();
+
+            if (carreraIdValida.HasValue)
+            {
+                materiasQuery = materiasQuery.Where(m => m.CarreraId == carreraIdValida.Value);
+            }
+
+            var materias = await materiasQuery
                 .OrderBy(m => m.Nombre)
+                .ThenBy(m => m.Clave)
                 .Select(m => new MateriaItemViewModel
                 {
                     Id = m.Id,
@@ -50,6 +70,14 @@ namespace tutorias.Services
                     CarreraNombre = m.Carrera != null ? m.Carrera.Nombre : string.Empty
                 })
                 .ToListAsync();
+
+            int? materiaIdValida = materiaId.HasValue && materias.Any(m => m.Id == materiaId.Value)
+                ? materiaId.Value
+                : null;
+            if (materiaId.HasValue && !materiaIdValida.HasValue)
+            {
+                advertencias.Add("La unidad de aprendizaje seleccionada no es válida para el filtro actual.");
+            }
 
             var tutoresList = new List<TutorCardViewModel>();
 
@@ -62,32 +90,40 @@ namespace tutorias.Services
                 .Where(p => p.EsPublico && p.User != null && p.User.Activo)
                 .AsQueryable();
 
-            // Filtro por modalidad
+            // Filtro por modalidad (normalizado canónicamente)
+            string? modalidadNormalizada = null;
             if (!string.IsNullOrWhiteSpace(modalidad))
             {
-                if (modalidad.Equals("Pares", StringComparison.OrdinalIgnoreCase))
+                var modTrim = modalidad.Trim();
+                if (modTrim.Equals("Pares", StringComparison.OrdinalIgnoreCase))
                 {
+                    modalidadNormalizada = "Pares";
                     queryTutores = queryTutores.Where(p => p.User!.TipoTutor == TipoTutor.AlumnoTutor);
                 }
-                else if (modalidad.Equals("Docente", StringComparison.OrdinalIgnoreCase))
+                else if (modTrim.Equals("Docente", StringComparison.OrdinalIgnoreCase))
                 {
+                    modalidadNormalizada = "Docente";
                     queryTutores = queryTutores.Where(p => p.User!.TipoTutor == TipoTutor.DocenteTutor);
+                }
+                else
+                {
+                    advertencias.Add("Se ignoró una modalidad de filtro no válida.");
                 }
             }
 
             // Filtro por carrera
-            if (carreraId.HasValue && carreraId.Value > 0)
+            if (carreraIdValida.HasValue)
             {
                 queryTutores = queryTutores.Where(p =>
-                    (p.User!.CarreraId == carreraId.Value) ||
-                    p.MateriasImpartidas.Any(tm => tm.Materia != null && tm.Materia.CarreraId == carreraId.Value));
+                    (p.User!.CarreraId == carreraIdValida.Value) ||
+                    p.MateriasImpartidas.Any(tm => tm.Materia != null && tm.Materia.CarreraId == carreraIdValida.Value));
             }
 
             // Filtro por materia específica
-            if (materiaId.HasValue && materiaId.Value > 0)
+            if (materiaIdValida.HasValue)
             {
                 queryTutores = queryTutores.Where(p =>
-                    p.MateriasImpartidas.Any(tm => tm.MateriaId == materiaId.Value));
+                    p.MateriasImpartidas.Any(tm => tm.MateriaId == materiaIdValida.Value));
             }
 
             // Filtro por búsqueda de texto (nombre completo, tokens, materia o salón; insensible a acentos)
@@ -158,9 +194,10 @@ namespace tutorias.Services
             return new CatalogoFiltrosViewModel
             {
                 Busqueda = busquedaNormalizada,
-                MateriaId = materiaId,
-                CarreraId = carreraId,
-                Modalidad = modalidad,
+                MateriaId = materiaIdValida,
+                CarreraId = carreraIdValida,
+                Modalidad = modalidadNormalizada,
+                MensajeAdvertencia = advertencias.Count > 0 ? string.Join(" ", advertencias) : null,
                 CarrerasDisponibles = carreras,
                 MateriasDisponibles = materias,
                 Tutores = tutoresList,
