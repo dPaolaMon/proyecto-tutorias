@@ -97,9 +97,18 @@ namespace tutorias.Services
             var totalCoordinadores = (await _userManager.GetUsersInRoleAsync("Coordinador")).Count;
             var totalUsuarios = await _context.Users.CountAsync();
 
-            if (!string.IsNullOrWhiteSpace(rolFiltro) && rolFiltro != "Todos")
+            var rolNormalizado = rolFiltro?.Trim().ToLowerInvariant() switch
             {
-                userItems = userItems.Where(u => u.Roles.Contains(rolFiltro, StringComparer.OrdinalIgnoreCase)).ToList();
+                "coordinador" => "Coordinador",
+                "docente" => "Docente",
+                "alumno" => "Alumno",
+                "tutor" => "Tutor",
+                _ => "Todos"
+            };
+
+            if (rolNormalizado != "Todos")
+            {
+                userItems = userItems.Where(u => u.Roles.Contains(rolNormalizado, StringComparer.OrdinalIgnoreCase)).ToList();
             }
 
             var totalFiltrados = userItems.Count;
@@ -114,7 +123,7 @@ namespace tutorias.Services
             return new GestionUsuariosViewModel
             {
                 Busqueda = busquedaNormalizada,
-                RolFiltro = rolFiltro,
+                RolFiltro = rolNormalizado,
                 TotalCoordinadores = totalCoordinadores,
                 TotalUsuarios = totalUsuarios,
                 PaginaActual = pagina,
@@ -210,16 +219,20 @@ namespace tutorias.Services
                 query = query.Where(s => s.Estado == estadoFiltro.Value);
             }
 
-            if (!string.IsNullOrWhiteSpace(rolFiltro))
+            string? rolNormalizado = rolFiltro?.Trim().ToLowerInvariant() switch
             {
-                if (rolFiltro.Equals("Alumno", StringComparison.OrdinalIgnoreCase))
-                {
-                    query = query.Where(s => s.TipoTutorSolicitado == TipoTutor.AlumnoTutor);
-                }
-                else if (rolFiltro.Equals("Docente", StringComparison.OrdinalIgnoreCase))
-                {
-                    query = query.Where(s => s.TipoTutorSolicitado == TipoTutor.DocenteTutor);
-                }
+                "alumno" => "Alumno",
+                "docente" => "Docente",
+                _ => null
+            };
+
+            if (rolNormalizado == "Alumno")
+            {
+                query = query.Where(s => s.TipoTutorSolicitado == TipoTutor.AlumnoTutor);
+            }
+            else if (rolNormalizado == "Docente")
+            {
+                query = query.Where(s => s.TipoTutorSolicitado == TipoTutor.DocenteTutor);
             }
 
             string? busquedaNormalizada = null;
@@ -285,7 +298,7 @@ namespace tutorias.Services
             return new BandejaSolicitudesViewModel
             {
                 Busqueda = busquedaNormalizada,
-                RolFiltro = rolFiltro,
+                RolFiltro = rolNormalizado,
                 EstadoFiltro = estadoFiltro,
                 TotalPendientes = totalPendientes,
                 TotalAprobadas = totalAprobadas,

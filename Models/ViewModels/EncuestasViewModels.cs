@@ -5,6 +5,13 @@ namespace tutorias.Models.ViewModels
 {
     public class PanelEncuestasViewModel
     {
+        // Filtros aplicados
+        public DateTime? FechaInicio { get; set; }
+        public DateTime? FechaFin { get; set; }
+        public int? CarreraFiltroId { get; set; }
+        public string? MensajeAdvertencia { get; set; }
+        public List<EncuestaCarreraOpcionViewModel> CarrerasDisponibles { get; set; } = new();
+
         // Indicadores Ejecutivos (KPIs)
         public double PromedioGeneral { get; set; }
         public int TotalAsistenciasConfirmadas { get; set; }
@@ -74,6 +81,13 @@ namespace tutorias.Models.ViewModels
         public int TotalAsistenciasConfirmadas { get; set; }
         public int TotalEvaluaciones { get; set; }
         public double PromedioCalificacion { get; set; }
+    }
+
+    public class EncuestaCarreraOpcionViewModel
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public string Clave { get; set; } = string.Empty;
     }
 
     public class DesempenoMateriaViewModel

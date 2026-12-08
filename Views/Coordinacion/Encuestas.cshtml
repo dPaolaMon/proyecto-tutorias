@@ -1,6 +1,9 @@
 @model tutorias.Models.ViewModels.PanelEncuestasViewModel
+@using tutorias.Helpers
 @{
     ViewData["Title"] = "Resultados de Encuestas e Indicadores";
+    var hoyStr = TimeHelper.TodayMexico.ToString("yyyy-MM-dd");
+    var minFechaStr = TimeHelper.FechaMinimaOperativa.ToString("yyyy-MM-dd");
 }
 
 <div class="container-fluid px-0 mb-5">
@@ -9,15 +12,15 @@
     <div class="card border-0 shadow-sm rounded-3 overflow-hidden mb-4">
         <div class="py-4 px-4 text-white bg-ipn-guinda d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
-                <span class="badge bg-white text-ipn-guinda fw-bold mb-2">Coordinacion de Tutorias</span>
+                <span class="badge bg-white text-ipn-guinda fw-bold mb-2">Coordinación de Tutorías</span>
                 <h1 class="h3 fw-bold mb-1">Indicadores y Resultados de Encuestas</h1>
                 <p class="mb-0 text-white-50 small">
-                    Evaluacion de calidad del servicio de tutorias presenciales basada en calificaciones de 0 a 5 estrellas.
+                    Evaluación de calidad del servicio de tutorías presenciales basada en calificaciones de 0 a 5 estrellas.
                 </p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <a asp-action="Index" class="btn btn-outline-light btn-sm fw-semibold">
-                    <i class="bi bi-people me-1"></i> Gestion de Usuarios
+                    <i class="bi bi-people me-1"></i> Gestión de Usuarios
                 </a>
                 <a asp-action="SolicitudesTutores" class="btn btn-outline-light btn-sm fw-semibold">
                     <i class="bi bi-person-lines-fill me-1"></i> Solicitudes de Tutor
@@ -29,13 +32,62 @@
         </div>
     </div>
 
-    <!-- SECCION 1: INDICADORES EJECUTIVOS (KPIS) -->
+    <!-- Barra de Filtros -->
+    @if (!string.IsNullOrWhiteSpace(Model.MensajeAdvertencia))
+    {
+        <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm small mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> @Model.MensajeAdvertencia
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-3">
+            <form method="get" asp-action="Encuestas" class="row g-2 align-items-end">
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label for="fechaInicioEncuestas" class="form-label small fw-semibold text-secondary mb-1">Fecha Inicio</label>
+                    <input type="date" id="fechaInicioEncuestas" name="fechaInicio"
+                           value="@(Model.FechaInicio?.ToString("yyyy-MM-dd"))"
+                           min="@minFechaStr" max="@hoyStr" class="form-control form-control-sm" />
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label for="fechaFinEncuestas" class="form-label small fw-semibold text-secondary mb-1">Fecha Fin</label>
+                    <input type="date" id="fechaFinEncuestas" name="fechaFin"
+                           value="@(Model.FechaFin?.ToString("yyyy-MM-dd"))"
+                           min="@minFechaStr" max="@hoyStr" class="form-control form-control-sm" />
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="carreraIdEncuestas" class="form-label small fw-semibold text-secondary mb-1">Programa Académico</label>
+                    <select id="carreraIdEncuestas" name="carreraId" class="form-select form-select-sm">
+                        <option value="">-- Todos los programas académicos --</option>
+                        @foreach (var c in Model.CarrerasDisponibles)
+                        {
+                            <option value="@c.Id" selected="@(Model.CarreraFiltroId == c.Id)">@c.Nombre (@c.Clave)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-ipn-guinda btn-sm fw-semibold flex-grow-1">
+                        Filtrar
+                    </button>
+                    @if (Model.FechaInicio.HasValue || Model.FechaFin.HasValue || Model.CarreraFiltroId.HasValue)
+                    {
+                        <a asp-action="Encuestas" class="btn btn-outline-secondary btn-sm">
+                            Limpiar
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 1: INDICADORES EJECUTIVOS (KPIS) -->
     <div class="row g-3 mb-4">
         <!-- Promedio General Institucional -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-ipn-guinda">
                 <div class="card-body p-3 p-md-4">
-                    <div class="text-secondary small fw-bold text-uppercase mb-1">Satisfaccion Promedio</div>
+                    <div class="text-secondary small fw-bold text-uppercase mb-1">Satisfacción Promedio</div>
                     <div class="d-flex align-items-baseline gap-2 mb-2">
                         <span class="display-6 fw-bold text-ipn-guinda">@Model.PromedioGeneral.ToString("0.0")</span>
                         <span class="text-muted small">/ 5.0</span>
@@ -75,7 +127,7 @@
                 <div class="card-body p-3 p-md-4">
                     <div class="text-secondary small fw-bold text-uppercase mb-1">Evaluaciones Recibidas</div>
                     <div class="display-6 fw-bold text-primary mb-2">@Model.TotalAsistenciasEvaluadas</div>
-                    <span class="text-muted small">Asistencias con calificacion de 0 a 5 estrellas</span>
+                    <span class="text-muted small">Asistencias con calificación de 0 a 5 estrellas</span>
                 </div>
             </div>
         </div>
@@ -84,7 +136,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-3 h-100">
                 <div class="card-body p-3 p-md-4">
-                    <div class="text-secondary small fw-bold text-uppercase mb-2">Distribucion de Estrellas</div>
+                    <div class="text-secondary small fw-bold text-uppercase mb-2">Distribución de Estrellas</div>
                     
                     <div class="small mb-1 d-flex justify-content-between align-items-center">
                         <span>5 <i class="bi bi-star-fill text-warning"></i></span>
@@ -142,9 +194,9 @@
     <div class="mb-5">
         <div class="d-flex align-items-center gap-2 mb-3">
             <h4 class="h5 fw-bold text-dark mb-0">
-                <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> Areas de Oportunidad Detectadas
+                <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> Áreas de Oportunidad Detectadas
             </h4>
-            <span class="badge bg-danger-subtle text-danger border border-danger-subtle small">Focos de Atencion</span>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle small">Focos de Atención</span>
         </div>
 
         <div class="row g-4">
@@ -153,7 +205,7 @@
                 <div class="card border-0 shadow-sm rounded-3 h-100">
                     <div class="card-header bg-white border-bottom p-3">
                         <h6 class="fw-bold text-dark mb-1 fs-6">
-                            <i class="bi bi-person-x text-danger me-1"></i> Tutores con Atencion Prioritaria
+                            <i class="bi bi-person-x text-danger me-1"></i> Tutores con Atención Prioritaria
                         </h6>
                         <span class="text-muted small">Tutores con promedio inferior a 3.5 estrellas o múltiples evaluaciones bajas.</span>
                     </div>
@@ -163,7 +215,7 @@
                             <div class="text-center py-4 text-muted small px-3">
                                 <i class="bi bi-check-circle-fill text-success fs-3 mb-2 d-block"></i>
                                 <span class="fw-semibold text-dark">Todos los tutores presentan rendimiento satisfactorio.</span>
-                                <p class="mb-0 text-muted">Ningun tutor evaluado se encuentra por debajo del umbral de alerta.</p>
+                                <p class="mb-0 text-muted">Ningún tutor evaluado se encuentra por debajo del umbral de alerta.</p>
                             </div>
                         }
                         else
@@ -207,16 +259,16 @@
                 <div class="card border-0 shadow-sm rounded-3 h-100">
                     <div class="card-header bg-white border-bottom p-3">
                         <h6 class="fw-bold text-dark mb-1 fs-6">
-                            <i class="bi bi-book-half text-warning me-1"></i> Materias con Menor Nivel de Satisfaccion
+                            <i class="bi bi-book-half text-warning me-1"></i> Materias con Menor Nivel de Satisfacción
                         </h6>
-                        <span class="text-muted small">Asignaturas donde el promedio de tutoria es inferior a 4.0 estrellas.</span>
+                        <span class="text-muted small">Asignaturas donde el promedio de tutoría es inferior a 4.0 estrellas.</span>
                     </div>
                     <div class="card-body p-0">
                         @if (!Model.MateriasMenorSatisfaccion.Any())
                         {
                             <div class="text-center py-4 text-muted small px-3">
                                 <i class="bi bi-check-circle-fill text-success fs-3 mb-2 d-block"></i>
-                                <span class="fw-semibold text-dark">Nivel optimo en todas las materias.</span>
+                                <span class="fw-semibold text-dark">Nivel óptimo en todas las materias.</span>
                                 <p class="mb-0 text-muted">Todas las asignaturas evaluadas superan el promedio de 4.0 estrellas.</p>
                             </div>
                         }
@@ -259,16 +311,16 @@
                 <div class="card border-0 shadow-sm rounded-3">
                     <div class="card-header bg-white border-bottom p-3">
                         <h6 class="fw-bold text-dark mb-1 fs-6">
-                            <i class="bi bi-clock-history text-danger me-1"></i> Sesiones Criticas Recientes (0 a 2 Estrellas)
+                            <i class="bi bi-clock-history text-danger me-1"></i> Sesiones Críticas Recientes (0 a 2 Estrellas)
                         </h6>
-                        <span class="text-muted small">Registro detallado de tutorias recientes con inconformidad para seguimiento preventivo.</span>
+                        <span class="text-muted small">Registro detallado de tutorías recientes con inconformidad para seguimiento preventivo.</span>
                     </div>
                     <div class="card-body p-0">
                         @if (!Model.SesionesCriticasRecientes.Any())
                         {
                             <div class="text-center py-4 text-muted small px-3">
                                 <i class="bi bi-shield-check text-success fs-3 mb-2 d-block"></i>
-                                <span class="fw-semibold text-dark">Sin registros criticos.</span>
+                                <span class="fw-semibold text-dark">Sin registros críticos.</span>
                                 <p class="mb-0 text-muted">No se han registrado calificaciones de 0 a 2 estrellas recientemente.</p>
                             </div>
                         }
@@ -279,11 +331,11 @@
                                     <thead class="table-light small">
                                         <tr>
                                             <th class="ps-3">Fecha y Hora</th>
-                                            <th class="text-center">Calificacion</th>
+                                            <th class="text-center">Calificación</th>
                                             <th>Materia</th>
                                             <th>Tutor</th>
                                             <th>Alumno Tutorado</th>
-                                            <th class="pe-3">Programa Academico</th>
+                                            <th class="pe-3">Programa Académico</th>
                                         </tr>
                                     </thead>
                                     <tbody class="small">
@@ -316,7 +368,7 @@
     <div>
         <div class="d-flex align-items-center gap-2 mb-3">
             <h4 class="h5 fw-bold text-dark mb-0">
-                <i class="bi bi-bar-chart-line-fill text-ipn-guinda me-1"></i> Desempeno por Carrera y Materia
+                <i class="bi bi-bar-chart-line-fill text-ipn-guinda me-1"></i> Desempeño por Carrera y Materia
             </h4>
             <span class="badge bg-light text-secondary border small">Resultados Detallados</span>
         </div>
@@ -326,12 +378,12 @@
             <div class="col-12 col-lg-6">
                 <div class="card border-0 shadow-sm rounded-3 h-100">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="fw-bold text-dark mb-0 fs-6">Desempeno por Programa Academico (Carrera)</h6>
+                        <h6 class="fw-bold text-dark mb-0 fs-6">Desempeño por Programa Académico (Carrera)</h6>
                     </div>
                     <div class="card-body p-0">
                         @if (!Model.DesempenoPorCarrera.Any())
                         {
-                            <div class="text-center py-4 text-muted small">No hay asistencias registradas por programa academico.</div>
+                            <div class="text-center py-4 text-muted small">No hay asistencias registradas por programa académico.</div>
                         }
                         else
                         {
@@ -339,10 +391,10 @@
                                 <table class="table table-hover align-middle mb-0">
                                     <thead class="table-light small">
                                         <tr>
-                                            <th class="ps-3">Programa Academico</th>
+                                            <th class="ps-3">Programa Académico</th>
                                             <th class="text-center">Asistencias</th>
                                             <th class="text-center">Evaluaciones</th>
-                                            <th class="text-center pe-3">Satisfaccion Promedio</th>
+                                            <th class="text-center pe-3">Satisfacción Promedio</th>
                                         </tr>
                                     </thead>
                                     <tbody class="small">
@@ -378,12 +430,12 @@
             <div class="col-12 col-lg-6">
                 <div class="card border-0 shadow-sm rounded-3 h-100">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="fw-bold text-dark mb-0 fs-6">Desempeno por Unidad de Aprendizaje (Materia)</h6>
+                        <h6 class="fw-bold text-dark mb-0 fs-6">Desempeño por Unidad de Aprendizaje (Materia)</h6>
                     </div>
                     <div class="card-body p-0">
                         @if (!Model.DesempenoPorMateria.Any())
                         {
-                            <div class="text-center py-4 text-muted small">No hay materias evaluadas aun.</div>
+                            <div class="text-center py-4 text-muted small">No hay materias evaluadas aún.</div>
                         }
                         else
                         {
@@ -394,7 +446,7 @@
                                             <th class="ps-3">Clave</th>
                                             <th>Materia</th>
                                             <th class="text-center">Evaluaciones</th>
-                                            <th class="text-center pe-3">Satisfaccion Promedio</th>
+                                            <th class="text-center pe-3">Satisfacción Promedio</th>
                                         </tr>
                                     </thead>
                                     <tbody class="small">
@@ -422,3 +474,21 @@
     </div>
 
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inicio = document.getElementById('fechaInicioEncuestas');
+            const fin = document.getElementById('fechaFinEncuestas');
+            if (inicio && fin) {
+                const sincronizarLimites = () => {
+                    fin.min = inicio.value || '@minFechaStr';
+                    inicio.max = fin.value || '@hoyStr';
+                };
+                inicio.addEventListener('change', sincronizarLimites);
+                fin.addEventListener('change', sincronizarLimites);
+                sincronizarLimites();
+            }
+        });
+    </script>
+}

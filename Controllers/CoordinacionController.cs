@@ -160,9 +160,13 @@ namespace tutorias.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Encuestas([FromServices] IEncuestasService encuestasService)
+        public async Task<IActionResult> Encuestas(
+            [FromServices] IEncuestasService encuestasService,
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null,
+            int? carreraId = null)
         {
-            var vm = await encuestasService.ObtenerPanelEncuestasAsync();
+            var vm = await encuestasService.ObtenerPanelEncuestasAsync(fechaInicio, fechaFin, carreraId);
             return View(vm);
         }
     }

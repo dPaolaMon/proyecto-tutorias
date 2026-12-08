@@ -19,23 +19,110 @@ namespace tutorias.Services
             _context = context;
         }
 
-        public async Task<PanelEncuestasViewModel> ObtenerPanelEncuestasAsync()
+        public async Task<PanelEncuestasViewModel> ObtenerPanelEncuestasAsync(
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null,
+            int? carreraId = null)
         {
-            var totalConfirmadas = await _context.Asistencias
-                .CountAsync(a => a.Confirmada);
+            var advertencias = new List<string>();
+            var hoyMexico = TimeHelper.TodayMexico;
 
-            var evaluadas = await _context.Asistencias
+            var carrerasDisponibles = await _context.Carreras
+                .AsNoTracking()
+                .OrderBy(c => c.Nombre)
+                .Select(c => new EncuestaCarreraOpcionViewModel
+                {
+                    Id = c.Id,
+                    Nombre = c.Nombre,
+                    Clave = c.Clave
+                })
+                .ToListAsync();
+
+            int? carreraIdValida = null;
+            if (carreraId.HasValue)
+            {
+                if (carreraId.Value > 0 && carrerasDisponibles.Any(c => c.Id == carreraId.Value))
+                {
+                    carreraIdValida = carreraId.Value;
+                }
+                else
+                {
+                    advertencias.Add("La carrera seleccionada no existe; se muestran los resultados de todas las carreras.");
+                }
+            }
+
+            DateTime? inicioValido = null;
+            DateTime? finValido = null;
+            if (fechaInicio.HasValue)
+            {
+                var acotada = TimeHelper.AcotarFechaOperativa(fechaInicio.Value);
+                inicioValido = acotada;
+                if (acotada != fechaInicio.Value.Date)
+                {
+                    advertencias.Add($"La fecha de inicio fue ajustada al rango operativo ({TimeHelper.FechaMinimaOperativa:dd/MM/yyyy} - {hoyMexico:dd/MM/yyyy}).");
+                }
+            }
+
+            if (fechaFin.HasValue)
+            {
+                var acotada = TimeHelper.AcotarFechaOperativa(fechaFin.Value);
+                finValido = acotada;
+                if (acotada != fechaFin.Value.Date)
+                {
+                    advertencias.Add($"La fecha de fin fue ajustada al rango operativo ({TimeHelper.FechaMinimaOperativa:dd/MM/yyyy} - {hoyMexico:dd/MM/yyyy}).");
+                }
+            }
+
+            if (inicioValido.HasValue && finValido.HasValue && finValido.Value < inicioValido.Value)
+            {
+                (inicioValido, finValido) = (finValido, inicioValido);
+                advertencias.Add("La fecha de fin era anterior a la fecha de inicio; se ordenó el periodo automáticamente.");
+            }
+
+            var baseConfirmadas = _context.Asistencias
+                .AsNoTracking()
+                .Where(a => a.Confirmada);
+
+            if (inicioValido.HasValue && finValido.HasValue)
+            {
+                var (inicioUtc, finUtc) = TimeHelper.GetRangoUtcPeriodo(inicioValido.Value, finValido.Value);
+                baseConfirmadas = baseConfirmadas.Where(a => a.FechaHoraRegistro >= inicioUtc && a.FechaHoraRegistro < finUtc);
+            }
+            else if (inicioValido.HasValue)
+            {
+                var (inicioUtc, _) = TimeHelper.GetRangoUtcDia(inicioValido.Value);
+                baseConfirmadas = baseConfirmadas.Where(a => a.FechaHoraRegistro >= inicioUtc);
+            }
+            else if (finValido.HasValue)
+            {
+                var (_, finUtc) = TimeHelper.GetRangoUtcDia(finValido.Value);
+                baseConfirmadas = baseConfirmadas.Where(a => a.FechaHoraRegistro < finUtc);
+            }
+
+            if (carreraIdValida.HasValue)
+            {
+                baseConfirmadas = baseConfirmadas.Where(a => a.Alumno != null && a.Alumno.CarreraId == carreraIdValida.Value);
+            }
+
+            var totalConfirmadas = await baseConfirmadas.CountAsync();
+
+            var evaluadas = await baseConfirmadas
                 .Include(a => a.Alumno)
                     .ThenInclude(al => al!.Carrera)
                 .Include(a => a.Sesion)
                     .ThenInclude(s => s!.Materia)
                 .Include(a => a.Sesion)
                     .ThenInclude(s => s!.Tutor)
-                .Where(a => a.Confirmada && a.CalificacionEncuesta.HasValue)
+                .Where(a => a.CalificacionEncuesta.HasValue)
                 .ToListAsync();
 
             var vm = new PanelEncuestasViewModel
             {
+                FechaInicio = inicioValido,
+                FechaFin = finValido,
+                CarreraFiltroId = carreraIdValida,
+                MensajeAdvertencia = advertencias.Count > 0 ? string.Join(" ", advertencias) : null,
+                CarrerasDisponibles = carrerasDisponibles,
                 TotalAsistenciasConfirmadas = totalConfirmadas,
                 TotalAsistenciasEvaluadas = evaluadas.Count,
                 PromedioGeneral = evaluadas.Any()
@@ -145,10 +232,9 @@ namespace tutorias.Services
             vm.SesionesCriticasRecientes = criticas;
 
             // 4. Desempeño por Carrera / Programa Académico
-            var todasConfirmadas = await _context.Asistencias
+            var todasConfirmadas = await baseConfirmadas
                 .Include(a => a.Alumno)
                     .ThenInclude(al => al!.Carrera)
-                .Where(a => a.Confirmada)
                 .ToListAsync();
 
             var desempenoCarreras = todasConfirmadas
